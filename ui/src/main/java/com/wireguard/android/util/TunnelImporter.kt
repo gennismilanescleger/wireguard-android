@@ -61,6 +61,19 @@ object TunnelImporter {
             ParseResult(uniquifyNames(imports), errors)
         }
 
+    /**
+     * Validates a configuration shared as plain text (EXTRA_TEXT), for
+     * senders that share the config contents instead of a file Uri.
+     * Nothing is created; the caller still asks for confirmation.
+     */
+    fun parseExternalText(text: String): ParsedImport {
+        val bytes = text.toByteArray(StandardCharsets.UTF_8)
+        val context = Application.get().applicationContext
+        if (bytes.size > MAX_CONFIG_BYTES)
+            throw IllegalArgumentException(context.getString(R.string.import_too_large_error, "texto"))
+        return ParsedImport("importado", "texto compartido", Config.parse(ByteArrayInputStream(bytes)))
+    }
+
     suspend fun importTunnel(contentResolver: ContentResolver, uri: Uri, messageCallback: (CharSequence) -> Unit) =
         withContext(Dispatchers.IO) {
             val context = Application.get().applicationContext
@@ -76,9 +89,16 @@ object TunnelImporter {
                 }
                 if (parsed.isEmpty() && throwables.isEmpty())
                     throwables += IllegalArgumentException(context.getString(R.string.no_configs_error))
+                val existingNames = try {
+                    Application.getTunnelManager().getTunnels().map { it.name }.toHashSet()
+                } catch (_: Throwable) {
+                    HashSet()
+                }
                 for (item in parsed) {
                     try {
-                        tunnels += Application.getTunnelManager().create(item.proposedName, item.config)
+                        val finalName = sanitizeTunnelName(item.proposedName, existingNames)
+                        existingNames += finalName
+                        tunnels += Application.getTunnelManager().create(finalName, item.config)
                     } catch (e: Throwable) {
                         throwables += e
                     }
@@ -110,7 +130,8 @@ object TunnelImporter {
         val context = Application.get().applicationContext
         val lowerName = sourceName.lowercase()
         val isZipName = lowerName.endsWith(".zip")
-        if (requireKnownExtension && !isZipName && !lowerName.endsWith(".conf"))
+        if (requireKnownExtension && !isZipName && !lowerName.endsWith(".conf") &&
+            !lowerName.endsWith(".conf.txt") && !lowerName.endsWith(".txt"))
             throw IllegalArgumentException(context.getString(R.string.bad_extension_error))
 
         val input = contentResolver.openInputStream(uri)
@@ -144,7 +165,8 @@ object TunnelImporter {
                 if (++entries > MAX_ZIP_ENTRIES)
                     throw IllegalArgumentException(context.getString(R.string.import_too_many_error, MAX_ZIP_ENTRIES))
                 val entryName = entry.name.substringAfterLast('/')
-                if (!entryName.lowercase().endsWith(".conf"))
+                val lowerEntry = entryName.lowercase()
+                if (!lowerEntry.endsWith(".conf") && !lowerEntry.endsWith(".conf.txt"))
                     continue
                 try {
                     val entryBytes = readLimited(zip, MAX_CONFIG_BYTES, entryName)
@@ -201,20 +223,40 @@ object TunnelImporter {
         return name.substringAfterLast('/').ifEmpty { "config.conf" }
     }
 
-    /** Turns a file name into a tunnel name that passes Tunnel.NAME_PATTERN. */
-    fun sanitizeTunnelName(rawName: String): String {
-        var name = rawName.substringAfterLast('/')
-        for (extension in listOf(".conf", ".zip", ".txt")) {
-            if (name.lowercase().endsWith(extension)) {
-                name = name.dropLast(extension.length)
-                break
-            }
-        }
-        name = name.replace(Regex("[^A-Za-z0-9_=+.-]"), "-")
+    /**
+     * Turns ANY file name or typed text into a valid tunnel name
+     * (1-15 chars, [A-Za-z0-9_=+.-]): accents/ñ transliterated, spaces,
+     * parentheses, emojis and other symbols become '-', double
+     * extensions (.conf.txt) stripped, long names cut to 15, empty
+     * results fall back to "importado", duplicates get a -2/-3 suffix
+     * without exceeding the limit. "Mi Túnel (Casa) ñandú.conf" becomes
+     * "Mi-Tunel-Casa-n" style output the user sees before importing.
+     */
+    fun sanitizeTunnelName(rawName: String?, existing: Set<String> = emptySet()): String {
+        var name = rawName?.trim().orEmpty().substringAfterLast('/')
+        name = name.replace(Regex("(?i)\\.(conf|txt|zip)(\\.(conf|txt|zip))?$"), "")
+        name = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+        name = name.replace("ß", "ss").replace("æ", "ae").replace("Æ", "AE")
+            .replace("ø", "o").replace("Ø", "O").replace("đ", "d").replace("Đ", "D")
+        name = name.replace(Regex("[^A-Za-z0-9_=+.\\-]+"), "-")
+            .replace(Regex("-{2,}"), "-")
             .trim('-', '.', '_')
-            .take(Tunnel.NAME_MAX_LENGTH)
-            .trimEnd('-', '.', '_')
-        return name.ifEmpty { "importado" }
+        if (name.length > Tunnel.NAME_MAX_LENGTH)
+            name = name.substring(0, Tunnel.NAME_MAX_LENGTH).trimEnd('-', '.', '_')
+        if (name.isEmpty())
+            name = "importado"
+        if (!existing.contains(name))
+            return name
+        var counter = 2
+        while (true) {
+            val suffix = "-$counter"
+            val base = name.take(Tunnel.NAME_MAX_LENGTH - suffix.length).trimEnd('-', '.', '_')
+            val candidate = base + suffix
+            if (!existing.contains(candidate))
+                return candidate
+            counter++
+        }
     }
 
     private fun uniquifyNames(imports: List<ParsedImport>): List<ParsedImport> {

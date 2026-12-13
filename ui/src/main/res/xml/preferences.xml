@@ -17,6 +17,16 @@
     <com.wireguard.android.preference.ZipExporterPreference android:key="zip_exporter" />
     <com.wireguard.android.preference.QuickTilePreference android:key="quick_tile" />
     <Preference
+        android:key="turbo_mode"
+        android:singleLineTitle="false"
+        android:summary="@string/turbo_pref_summary"
+        android:title="@string/turbo_title" />
+    <Preference
+        android:key="copy_diagnostic"
+        android:singleLineTitle="false"
+        android:summary="@string/copy_diagnostic_summary"
+        android:title="@string/copy_diagnostic_title" />
+    <Preference
         android:key="log_viewer"
         android:singleLineTitle="false"
         android:summary="@string/log_viewer_pref_summary"

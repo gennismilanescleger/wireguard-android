@@ -113,3 +113,15 @@ Solo tras cerrar y probar el lote 1, y con el diseño de `MASTER.md`
       un diagnóstico).
 - [ ] Actualizar memoria y entregar por Actions con limitaciones
       honestas, igual que el lote 1.
+
+## Tras turbo2 (2026-12-13)
+
+- [ ] Veredicto de Saw en el teléfono de todo turbo2 (ver
+      CURRENT_STATE §Lote turbo2): importación/modal/nombres,
+      diagnóstico, latencia, Turbo con CODM y restauración.
+- [ ] Si Turbo bloquea también al juego (DNS sin atribuir u otro
+      flujo), recoger diagnóstico y ajustar sin abrir fugas a ciegas.
+- [ ] Firma estable + actualizador interno: pendiente de decisión/
+      custodia de Saw (llave como secreto de Actions, sin exponerla;
+      APK verificado por firma/hash y confirmación para instalar).
+      Hasta entonces cada turbo puede exigir desinstalar la anterior.

@@ -12,6 +12,8 @@ import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
 import androidx.appcompat.app.ActionBar
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
@@ -88,6 +90,19 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             }
             // This menu item is handled by the editor fragment.
             R.id.menu_action_save -> false
+            R.id.menu_latency_refresh -> {
+                lifecycleScope.launch {
+                    val tunnels = com.wireguard.android.Application.getTunnelManager().getTunnels()
+                    com.wireguard.android.util.LatencyProbe.refresh(tunnels.toList(), force = true)
+                }
+                true
+            }
+
+            R.id.menu_turbo -> {
+                startActivity(Intent(this, TurboActivity::class.java))
+                true
+            }
+
             R.id.menu_settings -> {
                 startActivity(Intent(this, SettingsActivity::class.java))
                 true

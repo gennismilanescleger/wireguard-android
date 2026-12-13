@@ -5,6 +5,16 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/menu_latency_refresh"
+        android:orderInCategory="900"
+        android:title="@string/latency_refresh"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_turbo"
+        android:orderInCategory="950"
+        android:title="@string/turbo_title"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_settings"
         android:alphabeticShortcut="s"
         android:icon="@drawable/ic_settings"

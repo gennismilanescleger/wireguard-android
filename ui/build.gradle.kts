@@ -28,6 +28,10 @@ android {
         ndk {
             abiFilters += "arm64-v8a"
         }
+        // WG Turbo is only for Saw: Spanish resources only, to slim the
+        // APK (resources.arsc carried ~30 locales). The default values/
+        // remain as fallback for any string without a Spanish translation.
+        resConfigs("es")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -48,6 +52,7 @@ android {
                     excludes += "DebugProbesKt.bin"
                     excludes += "kotlin-tooling-metadata.json"
                     excludes += "META-INF/*.version"
+                    excludes += "META-INF/version-control-info.textproto"
                 }
             }
         }

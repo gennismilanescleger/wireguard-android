@@ -9,6 +9,63 @@
 
 struct go_string { const char *str; long n; };
 extern int wgTurnOn(struct go_string ifname, int tun_fd, struct go_string settings);
+extern int wgTurnOnFiltered(struct go_string ifname, int tun_fd, struct go_string settings);
+
+static JavaVM *turbo_vm = NULL;
+static jclass turbo_firewall_class = NULL;
+static jmethodID turbo_is_flow_allowed = NULL;
+
+JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved)
+{
+	turbo_vm = vm;
+	return JNI_VERSION_1_6;
+}
+
+/* Called from Go (wireguard-go reader threads) for each new flow in
+ * Turbo mode. Returns 1 only if Java says the flow belongs to a chosen
+ * game (or to this app). Any failure returns 0: fail closed. */
+int turboFlowAllowed(int protocol, const unsigned char *src, int src_len, int src_port, const unsigned char *dst, int dst_len, int dst_port)
+{
+	JNIEnv *env = NULL;
+	int attached = 0;
+	int allowed = 0;
+	jbyteArray src_array = NULL, dst_array = NULL;
+	if (!turbo_vm)
+		return 0;
+	if ((*turbo_vm)->GetEnv(turbo_vm, (void **)&env, JNI_VERSION_1_6) != JNI_OK) {
+		if ((*turbo_vm)->AttachCurrentThread(turbo_vm, &env, NULL) != JNI_OK)
+			return 0;
+		attached = 1;
+	}
+	if (!turbo_firewall_class) {
+		jclass local = (*env)->FindClass(env, "com/wireguard/android/backend/TurboFirewall");
+		if (local) {
+			turbo_firewall_class = (*env)->NewGlobalRef(env, local);
+			(*env)->DeleteLocalRef(env, local);
+		}
+	}
+	if (turbo_firewall_class && !turbo_is_flow_allowed)
+		turbo_is_flow_allowed = (*env)->GetStaticMethodID(env, turbo_firewall_class, "isFlowAllowed", "(I[BI[BI)Z");
+	if (turbo_firewall_class && turbo_is_flow_allowed) {
+		src_array = (*env)->NewByteArray(env, src_len);
+		dst_array = (*env)->NewByteArray(env, dst_len);
+		if (src_array && dst_array) {
+			(*env)->SetByteArrayRegion(env, src_array, 0, src_len, (const jbyte *)src);
+			(*env)->SetByteArrayRegion(env, dst_array, 0, dst_len, (const jbyte *)dst);
+			allowed = (*env)->CallStaticBooleanMethod(env, turbo_firewall_class, turbo_is_flow_allowed,
+				protocol, src_array, src_port, dst_array, dst_port) ? 1 : 0;
+		}
+	}
+	if ((*env)->ExceptionCheck(env))
+		(*env)->ExceptionClear(env);
+	if (src_array)
+		(*env)->DeleteLocalRef(env, src_array);
+	if (dst_array)
+		(*env)->DeleteLocalRef(env, dst_array);
+	if (attached)
+		(*turbo_vm)->DetachCurrentThread(turbo_vm);
+	return allowed;
+}
 extern void wgTurnOff(int handle);
 extern int wgGetSocketV4(int handle);
 extern int wgGetSocketV6(int handle);
@@ -67,5 +124,23 @@ JNIEXPORT jstring JNICALL Java_com_wireguard_android_backend_GoBackend_wgVersion
 		return NULL;
 	ret = (*env)->NewStringUTF(env, version);
 	free(version);
+	return ret;
+}
+
+JNIEXPORT jint JNICALL Java_com_wireguard_android_backend_GoBackend_wgTurnOnFiltered(JNIEnv *env, jclass c, jstring ifname, jint tun_fd, jstring settings)
+{
+	const char *ifname_str = (*env)->GetStringUTFChars(env, ifname, 0);
+	size_t ifname_len = (*env)->GetStringUTFLength(env, ifname);
+	const char *settings_str = (*env)->GetStringUTFChars(env, settings, 0);
+	size_t settings_len = (*env)->GetStringUTFLength(env, settings);
+	int ret = wgTurnOnFiltered((struct go_string){
+		.str = ifname_str,
+		.n = ifname_len
+	}, tun_fd, (struct go_string){
+		.str = settings_str,
+		.n = settings_len
+	});
+	(*env)->ReleaseStringUTFChars(env, ifname, ifname_str);
+	(*env)->ReleaseStringUTFChars(env, settings, settings_str);
 	return ret;
 }

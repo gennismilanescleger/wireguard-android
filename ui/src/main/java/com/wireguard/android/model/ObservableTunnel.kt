@@ -70,6 +70,15 @@ class ObservableTunnel internal constructor(
 
 
     @get:Bindable
+    var latencyText: String? = null
+        private set
+
+    fun onLatencyChanged(text: String?) {
+        latencyText = text
+        notifyPropertyChanged(BR.latencyText)
+    }
+
+    @get:Bindable
     var config = config
         get() {
             if (field == null)

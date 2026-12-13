@@ -42,6 +42,12 @@
         <item name="android:windowExitAnimation">@android:anim/fade_out</item>
     </style>
 
+    <!-- WG Turbo import: small floating modal over the sending app. -->
+    <style name="ImportModalTheme" parent="NoBackgroundTheme">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+    </style>
+
     <style name="TvTheme" parent="AppTheme">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>

@@ -4,7 +4,11 @@
  */
 package com.wireguard.android.activity
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -22,6 +26,7 @@ import com.wireguard.android.R
 import com.wireguard.android.backend.WgQuickBackend
 import com.wireguard.android.preference.PreferencesPreferenceDataStore
 import com.wireguard.android.util.AdminKnobs
+import com.wireguard.android.util.Diagnostics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,6 +94,22 @@ class SettingsActivity : AppCompatActivity() {
                 } else {
                     wgQuickOnlyPrefs.forEach { it.parent?.removePreference(it) }
                 }
+            }
+            preferenceManager.findPreference<Preference>("turbo_mode")?.setOnPreferenceClickListener {
+                startActivity(Intent(requireContext(), TurboActivity::class.java))
+                true
+            }
+            preferenceManager.findPreference<Preference>("copy_diagnostic")?.setOnPreferenceClickListener {
+                val clipboard = requireContext()
+                    .getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(
+                    ClipData.newPlainText(
+                        "WG Turbo diagnóstico",
+                        Diagnostics.buildReport(requireContext())
+                    )
+                )
+                Toast.makeText(requireContext(), R.string.copy_diagnostic_done, Toast.LENGTH_SHORT).show()
+                true
             }
             preferenceManager.findPreference<Preference>("log_viewer")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), LogViewerActivity::class.java))

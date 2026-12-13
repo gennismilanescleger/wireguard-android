@@ -130,3 +130,94 @@ validación/confirmación, Turbo automático con cortafuegos interno
 (lockdown manual rechazado), permisos una sola vez, latencia por
 handshake sin llamarla ping y sin sondear el túnel activo, entrega por
 Actions y trabajo por lotes.
+
+## Lote turbo2 (1.0.20260315-turbo2, build 521) — 2026-12-13
+
+Orden de Saw: TODO en un solo lote y una sola entrega. Implementado en
+código; compilado en Actions (ver historial de entrega); **nada probado
+en el teléfono todavía** salvo el fallo de turbo1 que lo motivó.
+
+### Causa raíz del compartir que no importaba (verificada)
+
+El `.conf` se compartió desde 3Force Manager: `ACTION_SEND`,
+`text/plain`, `EXTRA_STREAM` con Uri de Descargas/MediaStore y
+`FLAG_GRANT_READ_URI_PERMISSION`, **sin ClipData**. Sin ClipData, ese
+flag no cubre `EXTRA_STREAM`, así que WG Turbo no tenía permiso
+efectivo de lectura y no podía leer el archivo. La corrección del
+Manager (1.5.364) se hace en su propio chat; aquí no se toca
+`admin-3force`. En WG Turbo además había caminos sin catch que podían
+cerrar la pantalla en silencio; ya no: todo fallo se ve en pantalla.
+
+### Implementado en turbo2
+
+1. **Importación nunca muda**: `ImportActivity` captura todo, acepta
+   `EXTRA_STREAM`, ClipData y `EXTRA_TEXT`, tipos `text/*` +
+   octet-stream/zip, permiso denegado con mensaje claro, error visible
+   con botón «Copiar diagnóstico». Confirmación como **modal pequeño
+   flotante** sobre la app anterior (tema translúcido tipo diálogo, sin
+   pantalla completa ni barra de título): nombre rellenado y editable,
+   una línea de servidor, Importar/Cancelar; aviso de duplicado solo si
+   aplica. Al importar/cancelar vuelve a la app anterior sin abrir la
+   lista de túneles. Validación previa con `Config.parse`, nunca
+   autoactiva.
+2. **Nombres con caracteres especiales**: saneado automático y
+   permisivo en abrir/compartir/selector/zip y en lo que Saw escriba en
+   el modal: acentos/ñ transliterados, espacios/paréntesis/emojis a
+   `-`, `.conf.txt` aceptado, recorte a 15 (límite interno
+   `[A-Za-z0-9_=+.-]`), vacío → `importado`, duplicados con sufijo
+   `-2` sin pasar el límite. Si el nombre final cambia, se ve en el
+   modal antes de importar. Casos probados en desarrollo:
+   «Mi Túnel (Casa) ñandú.conf» → `Mi-Tunel-Casa-n`; nombre larguísimo
+   recortado; solo símbolos → `importado`; duplicado → `-2`/`-3`.
+3. **Copiar diagnóstico** en Ajustes: versión/build, Android/
+   dispositivo, último intento de importación (acción, tipo,
+   esquema/autoridad sin contenido ni claves, etapa, clase de error) y
+   último crasheo (clase y stack sin mensajes). Persistente y seguro.
+4. **Aligerado, solo español**: `resConfigs("es")`, exclusiones de
+   packaging seguras y Go con `-ldflags -s -w`. Antes 6.487.644 bytes
+   (turbo1); `resources.arsc` 1.349.716 → 543.016 en compilación local
+   previa a latencia/Turbo (APK local 5.679.724). El tamaño final de
+   turbo2 con todo el lote va en el historial de entrega.
+5. **Latencia «Respuesta WG ≈ X ms»** junto a cada túnel: handshake
+   Noise IK real con las claves del propio túnel (BLAKE2s propio
+   verificado contra vectores/hashlib en desarrollo), nunca llamada
+   ping; estados midiendo/sin respuesta/error DNS/error; refresco al
+   abrir la lista con caché de 60 s y manual en el menú; túnel activo
+   no se sondea (roaming); timeout 1,8 s, 2 intentos, máx. 3 sondas a
+   la vez, DNS fuera de la medición. La iniciación no usa la
+   PresharedKey (la mezcla el responder): una respuesta prueba que el
+   endpoint contesta, no que la PSK sea correcta. «Sin respuesta» no
+   prueba servidor caído.
+6. **Modo Turbo automático**: pantalla en Ajustes/menú para elegir
+   juegos instalados (uno o varios), túnel y armar; permisos una sola
+   vez con guía (VPN, acceso de uso, batería sin restricción,
+   notificaciones). Servicio en primer plano vigila el primer plano
+   con UsageStats cada 1 s; al abrir un juego elegido sube el túnel
+   capturando todo y el TUN filtrante en
+   `tunnel/tools/libwg-go/api-android.go` (envolviendo el TUN real, no
+   socketpair) solo deja pasar flujos del juego según
+   `getConnectionOwnerUid` con caché; resto bloqueado (fail closed,
+   incluidos fragmentos, ICMP y flujos sin atribuir). Al salir del
+   juego, gracia de 5 s y restauración automática del estado anterior.
+   Motor wireguard-go intacto; con Turbo apagado, comportamiento
+   normal intacto. Límites honestos: transición 1–2 s al abrir el
+   juego; si Android mata WG Turbo a la fuerza, sin lockdown del
+   sistema las demás apps pueden recuperar Internet; DNS del sistema
+   puede no atribuirse al juego y quedar bloqueado (se usa el DNS de
+   la config o 1.1.1.1 de respaldo dentro del túnel).
+7. **Firma estable + actualizador interno: NO hecho en este lote.**
+   Exige guardar la llave como secreto de Actions y custodiarla, algo
+   que no se puede resolver de forma segura y verificable desde aquí
+   sin un paso/decisión de Saw. No se improvisó ninguna llave. turbo2
+   sigue con firma debug temporal de CI; si no instala encima de
+   turbo1 hay que desinstalar antes y se pierden los túneles/ajustes
+   guardados dentro de WG Turbo (no la WireGuard oficial, ni el
+   Manager, ni archivos `.conf` externos).
+
+### Pendiente de prueba en el S20 FE
+
+Compartir desde Manager actualizado y otra app, modal compacto,
+nombres especiales, copiar diagnóstico, latencia junto a túneles y
+refresco manual, Turbo con CODM (solo el juego con Internet, otra app
+bloqueada, salida y restauración), instalación encima o desinstalación
+previa según firma.

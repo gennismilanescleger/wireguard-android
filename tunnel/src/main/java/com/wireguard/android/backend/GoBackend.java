@@ -79,6 +79,21 @@ public final class GoBackend implements Backend {
 
     private static native int wgTurnOn(String ifName, int tunFd, String settings);
 
+    private static native int wgTurnOnFiltered(String ifName, int tunFd, String settings);
+
+    // WG Turbo: when true, the next tunnel brought up captures ALL
+    // traffic and the native filtering TUN only lets chosen games
+    // through (see TurboFirewall). Normal mode is unchanged.
+    private static volatile boolean turboMode = false;
+
+    public static void setTurboMode(final boolean enabled) {
+        turboMode = enabled;
+    }
+
+    public static boolean isTurboMode() {
+        return turboMode;
+    }
+
     private static native String wgVersion();
 
     /**
@@ -290,22 +305,57 @@ public final class GoBackend implements Backend {
                 break;
             }
 
-            // Build config
-            final String goConfig = config.toWgUserspaceString();
+            // Build config. In Turbo mode the peer must accept all
+            // destinations, whatever AllowedIPs the config had, or the
+            // game's Internet traffic would be dropped by cryptokey
+            // routing; the filtering TUN is what isolates apps.
+            String goConfig = config.toWgUserspaceString();
+            if (turboMode) {
+                final StringBuilder rewritten = new StringBuilder();
+                boolean wroteAllowedIps = false;
+                for (final String line : goConfig.split("\n")) {
+                    if (line.startsWith("allowed_ip=")) {
+                        if (!wroteAllowedIps) {
+                            rewritten.append("allowed_ip=0.0.0.0/0\n");
+                            rewritten.append("allowed_ip=::/0\n");
+                            wroteAllowedIps = true;
+                        }
+                    } else {
+                        rewritten.append(line).append("\n");
+                    }
+                }
+                goConfig = rewritten.toString();
+            }
 
             // Create the vpn tunnel with android API
             final VpnService.Builder builder = service.getBuilder();
             builder.setSession(tunnel.getName());
 
-            for (final String excludedApplication : config.getInterface().getExcludedApplications())
-                builder.addDisallowedApplication(excludedApplication);
+            final boolean turbo = turboMode;
+            if (!turbo) {
+                for (final String excludedApplication : config.getInterface().getExcludedApplications())
+                    builder.addDisallowedApplication(excludedApplication);
 
-            for (final String includedApplication : config.getInterface().getIncludedApplications())
-                builder.addAllowedApplication(includedApplication);
+                for (final String includedApplication : config.getInterface().getIncludedApplications())
+                    builder.addAllowedApplication(includedApplication);
+            }
 
-            for (final InetNetwork addr : config.getInterface().getAddresses())
+            boolean hasIpv4Address = false;
+            boolean hasIpv6Address = false;
+            for (final InetNetwork addr : config.getInterface().getAddresses()) {
                 builder.addAddress(addr.getAddress(), addr.getMask());
+                if (addr.getAddress() instanceof java.net.Inet6Address)
+                    hasIpv6Address = true;
+                else
+                    hasIpv4Address = true;
+            }
+            if (turbo && !hasIpv4Address)
+                builder.addAddress("10.255.255.2", 32);
+            if (turbo && !hasIpv6Address)
+                builder.addAddress("fd00:255:255::2", 128);
 
+            if (config.getInterface().getDnsServers().isEmpty() && turbo)
+                builder.addDnsServer("1.1.1.1");
             for (final InetAddress addr : config.getInterface().getDnsServers())
                 builder.addDnsServer(addr.getHostAddress());
 
@@ -313,16 +363,23 @@ public final class GoBackend implements Backend {
                 builder.addSearchDomain(dnsSearchDomain);
 
             boolean sawDefaultRoute = false;
-            for (final Peer peer : config.getPeers()) {
-                for (final InetNetwork addr : peer.getAllowedIps()) {
-                    if (addr.getMask() == 0)
-                        sawDefaultRoute = true;
-                    builder.addRoute(addr.getAddress(), addr.getMask());
+            if (turbo) {
+                // Capture everything; the filtering TUN decides per flow.
+                builder.addRoute("0.0.0.0", 0);
+                builder.addRoute("::", 0);
+                sawDefaultRoute = true;
+            } else {
+                for (final Peer peer : config.getPeers()) {
+                    for (final InetNetwork addr : peer.getAllowedIps()) {
+                        if (addr.getMask() == 0)
+                            sawDefaultRoute = true;
+                        builder.addRoute(addr.getAddress(), addr.getMask());
+                    }
                 }
             }
 
             // "Kill-switch" semantics
-            if (!(sawDefaultRoute && config.getPeers().size() == 1)) {
+            if (!turbo && !(sawDefaultRoute && config.getPeers().size() == 1)) {
                 builder.allowFamily(OsConstants.AF_INET);
                 builder.allowFamily(OsConstants.AF_INET6);
             }
@@ -338,7 +395,9 @@ public final class GoBackend implements Backend {
                 if (tun == null)
                     throw new BackendException(Reason.TUN_CREATION_ERROR);
                 Log.d(TAG, "Go backend " + wgVersion());
-                currentTunnelHandle = wgTurnOn(tunnel.getName(), tun.detachFd(), goConfig);
+                currentTunnelHandle = turbo
+                        ? wgTurnOnFiltered(tunnel.getName(), tun.detachFd(), goConfig)
+                        : wgTurnOn(tunnel.getName(), tun.detachFd(), goConfig);
             }
             if (currentTunnelHandle < 0)
                 throw new BackendException(Reason.GO_ACTIVATION_ERROR_CODE, currentTunnelHandle);

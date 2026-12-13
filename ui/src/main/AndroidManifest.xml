@@ -9,6 +9,18 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- WG Turbo (Modo Turbo): foreground monitor, usage access to detect
+         the chosen game, app list, battery exemption, notification. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- WG Turbo: no REQUEST_INSTALL_PACKAGES; the official self-updater is disabled. -->
     <uses-permission
         android:name="android.permission.SYSTEM_ALERT_WINDOW"
@@ -77,8 +89,9 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
             android:label="@string/import_activity_label"
+            android:excludeFromRecents="true"
             android:launchMode="singleTop"
-            android:parentActivityName=".activity.MainActivity">
+            android:theme="@style/ImportModalTheme">
             <intent-filter android:label="@string/import_activity_label">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -87,7 +100,7 @@
 
                 <data android:scheme="content" />
                 <data android:scheme="file" />
-                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/*" />
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-zip-compressed" />
@@ -99,7 +112,7 @@
 
                 <category android:name="android.intent.category.DEFAULT" />
 
-                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/*" />
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-zip-compressed" />
@@ -188,6 +201,19 @@
         <meta-data
             android:name="android.content.APP_RESTRICTIONS"
             android:resource="@xml/app_restrictions" />
+        <activity
+            android:name=".activity.TurboActivity"
+            android:exported="false"
+            android:label="@string/turbo_title" />
+
+        <service
+            android:name=".turbo.TurboService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Modo Turbo: detecta el juego elegido en primer plano y aísla su red por el túnel WireGuard" />
+        </service>
     </application>
 
     <queries>
