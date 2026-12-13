@@ -17,12 +17,22 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    namespace = "${pkg}.tunnel"
+    namespace = "com.wireguard.android.tunnel"
+    ndkVersion = "27.2.12479018"
     defaultConfig {
         minSdk = 24
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+        externalNativeBuild {
+            cmake {
+                abiFilters += "arm64-v8a"
+            }
+        }
     }
     externalNativeBuild {
         cmake {
+            version = "3.31.6"
             path("tools/CMakeLists.txt")
         }
     }

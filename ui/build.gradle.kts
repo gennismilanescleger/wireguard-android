@@ -14,13 +14,20 @@ android {
         dataBinding = true
         viewBinding = true
     }
-    namespace = pkg
+    // Namespace stays com.wireguard.android (code/R/BuildConfig packages);
+    // only applicationId (pkg) changes so WG Turbo coexists with the official app.
+    namespace = "com.wireguard.android"
+    ndkVersion = "27.2.12479018"
     defaultConfig {
         applicationId = pkg
         minSdk = 24
         versionCode = providers.gradleProperty("wireguardVersionCode").get().toInt()
         versionName = providers.gradleProperty("wireguardVersionName").get()
         buildConfigField("int", "MIN_SDK_VERSION", minSdk.toString())
+        // WG Turbo targets only the Samsung Galaxy S20 FE 5G.
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -29,6 +36,10 @@ android {
     }
     buildTypes {
         release {
+            // Temporary: sign with the debug key so CI artifacts are installable.
+            // A stable release key must be chosen before distributing updates
+            // that install over previous versions (see docs/PROJECT_MEMORY).
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles("proguard-android-optimize.txt")

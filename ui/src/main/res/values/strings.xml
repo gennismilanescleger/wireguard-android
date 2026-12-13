@@ -66,7 +66,7 @@
     <string name="allow_remote_control_intents_summary_on">External apps may toggle tunnels (advanced)</string>
     <string name="allow_remote_control_intents_title">Allow remote control apps</string>
     <string name="allowed_ips">Allowed IPs</string>
-    <string name="app_name" translatable="false">WireGuard</string>
+    <string name="app_name" translatable="false">WG Turbo</string>
     <string name="bad_config_context">%1$s\'s %2$s</string>
     <string name="bad_config_context_top_level">%s</string>
     <string name="bad_config_error">%1$s in %2$s</string>
@@ -136,6 +136,31 @@
     <string name="illegal_filename_error">Illegal file name “%s”</string>
     <string name="import_error">Unable to import tunnel: %s</string>
     <string name="import_from_qr_code">Import Tunnel from QR Code</string>
+    <string name="import_activity_label">Import into WG Turbo</string>
+    <string name="import_button">Import</string>
+    <string name="import_confirm_message">Check this tunnel before importing it. It will not be turned on automatically.</string>
+    <string name="import_confirm_title">Import tunnel</string>
+    <string name="import_done_title">Import finished</string>
+    <string name="import_exists_skipped">“%s” already exists and was not replaced</string>
+    <string name="import_invalid_message">This file is not a valid WireGuard configuration, so nothing was imported.\n\n%s</string>
+    <string name="import_invalid_title">Invalid configuration</string>
+    <string name="import_name_duplicate">Two tunnels cannot have the same name</string>
+    <string name="import_name_invalid">Use 1–15 letters, numbers or _ = + . -</string>
+    <string name="import_no_endpoint">(no endpoint)</string>
+    <string name="import_no_file_error">No file was received</string>
+    <string name="import_open_error">Could not open “%s”</string>
+    <string name="import_reading">Reading configuration…</string>
+    <string name="import_replace_active_warning">Replace “%s” (it is on now and will reconnect with the new configuration)</string>
+    <string name="import_replace_existing">Replace existing tunnel “%s”</string>
+    <string name="import_result_success">Imported: %s</string>
+    <string name="import_some_invalid">These files were skipped because they are not valid:\n%s</string>
+    <string name="import_source">File: %s</string>
+    <string name="import_summary_addresses">Addresses: %s</string>
+    <string name="import_summary_allowed">Allowed IPs: %s</string>
+    <string name="import_summary_dns">DNS: %s</string>
+    <string name="import_summary_endpoint">Endpoint: %s</string>
+    <string name="import_too_large_error">“%s” is too large to be a WireGuard configuration</string>
+    <string name="import_too_many_error">The zip contains more than %d files</string>
     <string name="import_success">Imported “%s”</string>
     <string name="interface_title">Interface</string>
     <string name="key_contents_error">Bad characters in key</string>
