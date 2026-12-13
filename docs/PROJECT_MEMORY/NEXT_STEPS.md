@@ -39,25 +39,21 @@ la aprobación que corresponda. Especificación en `MASTER.md`, estado en
 - [x] Actualizar `CURRENT_STATE.md` con lo realmente hecho y su
       evidencia; nada «verificado en teléfono» sin teléfono.
 
-## 2. Publicar cuando Saw inicie sesión en GitHub
+## 2. Publicar (hecho el 2026-12-13)
 
-Bloqueo actual: el fork espera el inicio de sesión de Saw (ver
-`CURRENT_STATE.md`). Cuando lo haga, con su autorización para publicar:
-
-- [ ] Crear el fork en su cuenta (destino previsto:
-      `gennismilanescleger/wireguard-android`, a confirmar en el
-      momento) y comprobar que los submódulos resuelven desde el fork.
-- [ ] Push de la rama `personalizado` (con la memoria incluida).
-- [ ] Activar GitHub Actions en el fork si viene desactivado y lanzar
-      el workflow `build-apk.yml` (push o `workflow_dispatch`).
-- [ ] Verificar el artefacto en el registro de la ejecución: APK
-      subido, tamaño, SHA-256, solo `lib/arm64-v8a/`, y
-      paquete/versión/etiqueta según `aapt2 dump badging`.
-- [ ] Si la compilación falla, corregir con evidencia del registro
-      (NDK/CMake/Go descargado son los sospechosos habituales) y
-      actualizar la memoria con la causa real.
-- [ ] Entregar a Saw el enlace al artefacto con cambios, limitaciones,
-      tamaño, arquitectura, commit e instrucciones de instalación.
+- [x] Fork creado: `gennismilanescleger/wireguard-android`.
+- [x] Push de la rama `personalizado` con el lote 1 (`4151c311`);
+      workflow creado por la web (`f30be87`).
+- [x] Ejecución #1 de Actions con éxito (5m 51s):
+      https://github.com/gennismilanescleger/wireguard-android/actions/runs/49114904977
+- [x] Artefacto `wg-turbo-apk` verificado en el resumen del job:
+      6.487.644 bytes, SHA-256
+      `291fb706ccb897d5de7036e429880865dd38f32244e99b0711b127439b051a1e`,
+      solo arm64-v8a, firma debug efímera. El resumen no mostró
+      paquete/versión según aapt2.
+- [x] Entregado a Saw el enlace al artefacto con cambios, limitaciones,
+      tamaño, SHA-256, commit e instrucciones de instalación/prueba.
+      Pendiente su veredicto en el teléfono (sección 4).
 
 ## 3. Firma estable (decisión de Saw, antes de entregar versiones seguidas)
 

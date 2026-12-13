@@ -18,15 +18,18 @@ evidencia.
   `7efc05090675ec6161b7def862728086a26c3b1f`.
 - Auditoría Fase 1 (solo lectura) terminada el 2026-12-13; sus
   conclusiones están incorporadas en `MASTER.md`.
-- **Nada publicado todavía**: sin fork, sin push, sin artefacto de
-  Actions, sin APK entregado a Saw.
+- **Fork creado y lote 1 publicado** (2026-12-13):
+  `gennismilanescleger/wireguard-android`, rama `personalizado` con el
+  lote 1 (commit `4151c311`) y workflow creado por la web (commit
+  `f30be87`). Ejecución #1 de Actions terminada con éxito y artefacto
+  entregado a Saw para probar; nada verificado en el teléfono.
 
 ## Estado por función / pieza
 
 | Pieza | Estado | Detalle |
 |---|---|---|
-| Memoria del proyecto (`docs/PROJECT_MEMORY/`) | Implementado | MASTER, CURRENT_STATE y NEXT_STEPS creados el 2026-12-13 en commit local `ee88d051`; sin push (fork bloqueado) |
-| Workflow de Actions (`.github/workflows/build-apk.yml`) | Implementado, sin verificar | Escrito el 2026-12-13; nunca ejecutado (no hay fork ni push). Compila `assembleRelease` firmado con llave debug temporal: ver firma abajo |
+| Memoria del proyecto (`docs/PROJECT_MEMORY/`) | Implementado | MASTER, CURRENT_STATE y NEXT_STEPS creados el 2026-12-13; en GitHub en `4151c311`, actualizados tras la ejecución #1 |
+| Workflow de Actions (`.github/workflows/build-apk.yml`) | Implementado y verificado en CI | Creado por la web en `f30be87`; ejecución #1 con éxito el 2026-12-13 (ver abajo). Compila `assembleRelease` firmado con llave debug temporal: ver firma abajo |
 | Identidad: paquete `com.gennis.wgturbo`, etiqueta «WG Turbo», versión `1.0.20260315-turbo1` (520) | Implementado; verificado en APK local, no en teléfono | Commit local `edc923ba`. Namespace se mantiene `com.wireguard.android` (R/BuildConfig); solo cambia applicationId |
 | Actualizador oficial desactivado | Implementado, sin verificar en teléfono | Commit `edc923ba`: sin `monitorForUpdates`, sin `REQUEST_INSTALL_PACKAGES` ni receiver. El código de Updater queda inerte (Snackbar en estado Complete) |
 | Función 4: arm64-v8a exclusivo (`abiFilters`) | Implementado y verificado en APK local | Commit `edc923ba`: abiFilters en ui y tunnel, NDK 27.2.12479018 y CMake 3.31.6 fijados. APK local de prueba contiene solo `lib/arm64-v8a/` (ver verificación abajo) |
@@ -34,16 +37,34 @@ evidencia.
 | Función 2: Modo Turbo automático | Aprobado, pendiente | Diseño detallado en `MASTER.md` §9. Sin código. El punto crítico (interponer el filtro sin sustituir wireguard-go) exige spike antes de construir |
 | Función 3: latencia «Respuesta WG ≈ X ms» | Aprobado, pendiente | Diseño en `MASTER.md` §10. Sin código, sin sonda probada contra ningún servidor |
 | Firma | Pendiente de decisión | Debug de momento. La llave debug del runner de Actions es efímera: cada artefacto puede firmar distinto y no instalar encima del anterior. Llave estable como secreto de Actions pendiente de decisión de Saw |
-| Publicación (fork + push + Actions) | Pendiente, bloqueado | Ver bloqueos |
+| Publicación (fork + push + Actions) | Hecho | Fork `gennismilanescleger/wireguard-android`, rama `personalizado`, ejecución #1 con éxito y artefacto `wg-turbo-apk` |
 | Pruebas en el Samsung Galaxy S20 FE 5G | Pendiente | Ninguna. Ni instalación, ni importación `.conf`, ni Turbo, ni latencia están verificados en el dispositivo |
 
-## Lote 1 cerrado en local (2026-12-13), pendiente de publicar
+## Lote 1 publicado y compilado en Actions (2026-12-13)
 
 Alcance cumplido en commits locales sobre `e7b3a3c`: `edc923ba`
 (fundación), `0c9708af` (función 1), `ee88d051` (memoria + workflow) y
-`70847ef8` (corrección de compilación en ImportActivity). Sin fork, sin
-push, sin artefacto de Actions y sin APK entregado a Saw: la entrega
-será por Actions cuando Saw inicie sesión en GitHub.
+`70847ef8` (corrección de compilación en ImportActivity), subidos al
+fork en `4151c311` con el workflow creado por la web en `f30be87`
+(la integración no tenía permiso para el workflow).
+
+### Ejecución #1 de Actions — éxito (2026-12-13)
+
+- Run: https://github.com/gennismilanescleger/wireguard-android/actions/runs/49114904977
+  (**Success**, duración total 5m 51s; job `assembleRelease (arm64-v8a)`
+  5m 48s), sobre el commit `f30be87`.
+- Artefacto `wg-turbo-apk` (3.12 MB, digest
+  `sha256:86479437b2f0b86ca877398fc79aceb7e4c520a587fab8003a0ed7c698b550c5`):
+  https://github.com/gennismilanescleger/wireguard-android/actions/runs/49114904977/artifacts/16676527710
+- Resumen del job: `ui-release.apk` de **6.487.644 bytes**, SHA-256
+  `291fb706ccb897d5de7036e429880865dd38f32244e99b0711b127439b051a1e`,
+  ABI solo arm64-v8a verificado, firma debug efímera de CI. El resumen
+  no mostró paquete/versión según aapt2 (paquete `com.gennis.wgturbo`,
+  versión `1.0.20260315-turbo1` (520) según el código y el APK local).
+- Entregado a Saw con enlace, tamaño, SHA-256, advertencia de firma e
+  instrucciones de prueba. **Nada verificado en el teléfono**: falta su
+  veredicto (instalación, convivencia con la oficial, abrir/compartir
+  `.conf`, inválido/duplicado, conectar un túnel).
 
 ### Verificación local (solo prueba, no entrega) — 2026-12-13
 
@@ -88,12 +109,10 @@ será por Actions cuando Saw inicie sesión en GitHub.
 
 ## Bloqueos
 
-1. **Fork bloqueado esperando inicio de sesión de Saw en GitHub.** El
-   espejo `WireGuard/wireguard-android` no da permiso de escritura y no
-   existe fork previo en su cuenta; el intento por la integración de
-   GitHub falló con 403 «Resource not accessible by integration» y el
-   fork por navegador espera que Saw inicie sesión en la tarjeta
-   segura. Sin fork no hay push de `personalizado` ni Actions.
+1. ~~Fork bloqueado~~ **Resuelto el 2026-12-13**: Saw inició sesión,
+   se creó el fork `gennismilanescleger/wireguard-android`, se subió el
+   lote 1 (`4151c311`), el workflow se creó por la web (`f30be87`) y la
+   ejecución #1 terminó con éxito.
 2. **Firma definitiva/llave estable pendiente de decisión** (arriba).
    Sin ella, cada artefacto de CI puede exigir desinstalar antes de
    instalar el siguiente.
