@@ -3,14 +3,16 @@
 # Decisiones documentadas en docs/PROJECT_MEMORY/MASTER.md (§11) y
 # CURRENT_STATE.md. Resumen de lo que hay que saber antes de tocar esto:
 #
-# * RELEASE firmado con llave debug (temporal, lote 1): en Gradle el
-#   tipo release usa signingConfig debug, así el artefacto es
-#   instalable, minificado y con el paquete exacto com.gennis.wgturbo
-#   (sin sufijo .debug). No es la firma definitiva.
-# * La llave debug del runner es EFÍMERA: cada ejecución puede firmar
-#   con una llave distinta y el APK nuevo puede no instalar encima del
-#   anterior sin desinstalar. Instalar encima exige llave estable
-#   (secreto de Actions), decisión pendiente de Saw. Sin secretos aquí.
+# * RELEASE firmado con la LLAVE ESTABLE aprobada por Saw el
+#   2026-12-13. El keystore y las contraseñas viven SOLO como secretos
+#   de Actions (WG_TURBO_KEYSTORE_BASE64, WG_TURBO_KEYSTORE_PASSWORD,
+#   WG_TURBO_KEY_ALIAS, WG_TURBO_KEY_PASSWORD); nunca en el repo.
+#   Si faltan, la compilación FALLA: nunca se cae a firma debug.
+# * Certificado público esperado (SHA-256):
+#   F1:2E:A9:22:D1:07:BD:A4:81:A7:1D:AB:C3:90:FB:13:65:C9:6A:07:64:7E:C8:5F:9B:42:79:4A:E7:F6:D7:7A
+#   El workflow lo verifica con apksigner y falla si no coincide.
+# * La primera versión con esta llave no instala encima de turbo2
+#   (certificado distinto): última desinstalación; desde ahí, encima.
 # * NDK FIJADO a 27.2.12479018 (r27c) y CMake a 3.31.6, en sincronía
 #   con ndkVersion y externalNativeBuild.cmake.version en Gradle. Si
 #   AGP exigiera otros, se cambian workflow y Gradle a la vez.
@@ -28,7 +30,8 @@ on:
       - personalizado
   workflow_dispatch:
 
-# Permisos mínimos: solo leer el repositorio. Sin secretos.
+# Permisos mínimos: solo leer el repositorio. Los secretos de firma
+# los inyecta Actions; no se imprimen nunca.
 permissions:
   contents: read
 
@@ -83,8 +86,30 @@ jobs:
           ls "$ANDROID_HOME/cmake"
           ./gradlew --version
 
-      - name: Compilar APK release (firma debug temporal; ver cabecera)
-        run: ./gradlew :ui:assembleRelease --no-daemon --stacktrace
+      - name: Preparar llave estable desde secretos (sin imprimir valores)
+        env:
+          WG_TURBO_KEYSTORE_BASE64: ${{ secrets.WG_TURBO_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          for v in WG_TURBO_KEYSTORE_BASE64; do
+            if [ -z "${!v:-}" ]; then echo "ERROR: falta el secreto $v"; exit 1; fi
+          done
+          KS="$RUNNER_TEMP/wg-turbo-release.jks"
+          printf '%s' "$WG_TURBO_KEYSTORE_BASE64" | base64 -d > "$KS"
+          chmod 600 "$KS"
+          echo "WG_TURBO_KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
+
+      - name: Compilar APK release (firma estable; ver cabecera)
+        env:
+          WG_TURBO_KEYSTORE_PASSWORD: ${{ secrets.WG_TURBO_KEYSTORE_PASSWORD }}
+          WG_TURBO_KEY_ALIAS: ${{ secrets.WG_TURBO_KEY_ALIAS }}
+          WG_TURBO_KEY_PASSWORD: ${{ secrets.WG_TURBO_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for v in WG_TURBO_KEYSTORE_PASSWORD WG_TURBO_KEY_ALIAS WG_TURBO_KEY_PASSWORD; do
+            if [ -z "${!v:-}" ]; then echo "ERROR: falta el secreto $v"; exit 1; fi
+          done
+          ./gradlew :ui:assembleRelease --no-daemon --stacktrace
 
       - name: Verificar artefacto (tamaño, ABIs, paquete, SHA-256)
         id: apk
@@ -111,17 +136,22 @@ jobs:
             echo "ERROR: el APK no contiene lib/arm64-v8a/"
             exit 1
           }
+          echo "Certificado de firma (debe ser la llave estable):"
+          CERT="$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --print-certs "$APK" | grep -i 'SHA-256 digest' | head -n 1)"
+          echo "$CERT"
+          echo "$CERT" | grep -qi 'f12ea922d107bda481a71dabc390fb1365c96a07647ec85f9b42794ae7f6d77a' || {
+            echo "ERROR: el APK no está firmado con la llave estable esperada"; exit 1; }
           echo "Paquete/versión/etiqueta según aapt2:"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" \
             dump badging "$APK" | grep -E "^(package|application-label|sdkVersion|targetSdkVersion|native-code):" || true
           {
-            echo "### WG Turbo — artefacto release (firma debug temporal, lote 1)"
+            echo "### WG Turbo — artefacto release (firma estable)"
             echo ""
             echo "- Archivo: \`$APK\`"
             echo "- Tamaño: $(stat -c%s "$APK") bytes"
             echo "- SHA-256: \`$(sha256sum "$APK" | cut -d' ' -f1)\`"
             echo "- ABI: solo arm64-v8a (verificado)"
-            echo "- Nota: firma debug efímera de CI; puede no instalar encima de artefactos anteriores; ver docs/PROJECT_MEMORY/CURRENT_STATE.md"
+            echo "- Firma: llave estable (certificado verificado en el registro); instala encima de versiones firmadas con la misma llave"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "path=$APK" >> "$GITHUB_OUTPUT"
 
