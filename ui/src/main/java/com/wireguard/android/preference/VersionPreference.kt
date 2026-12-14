@@ -15,7 +15,6 @@ import com.wireguard.android.BuildConfig
 import com.wireguard.android.R
 import com.wireguard.android.backend.Backend
 import com.wireguard.android.backend.GoBackend
-import com.wireguard.android.backend.WgQuickBackend
 import com.wireguard.android.util.ErrorMessages
 import com.wireguard.android.util.lifecycleScope
 import kotlinx.coroutines.Dispatchers
@@ -40,11 +39,8 @@ class VersionPreference(context: Context, attrs: AttributeSet?) : Preference(con
     }
 
     companion object {
-        private fun getBackendPrettyName(context: Context, backend: Backend) = when (backend) {
-            is WgQuickBackend -> context.getString(R.string.type_name_kernel_module)
-            is GoBackend -> context.getString(R.string.type_name_go_userspace)
-            else -> ""
-        }
+        private fun getBackendPrettyName(context: Context, backend: Backend) =
+            if (backend is GoBackend) context.getString(R.string.type_name_go_userspace) else ""
     }
 
     init {

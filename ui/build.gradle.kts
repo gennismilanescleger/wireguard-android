@@ -31,7 +31,8 @@ android {
         // WG Turbo is only for Saw: Spanish resources only, to slim the
         // APK (resources.arsc carried ~30 locales). The default values/
         // remain as fallback for any string without a Spanish translation.
-        resConfigs("es")
+        // S20 FE density bucket only; other densities scale from xxhdpi.
+        resConfigs("es", "xxhdpi")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -54,20 +55,27 @@ android {
             }
         }
     }
+    packaging {
+        jniLibs {
+            // WG Turbo turbo3: compress native libs in the APK (extracted
+            // on install). ~2.15 MB smaller download; +~1.34 MB installed.
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += "DebugProbesKt.bin"
+            excludes += "kotlin-tooling-metadata.json"
+            excludes += "META-INF/*.version"
+            excludes += "META-INF/version-control-info.textproto"
+            // Kotlin reflection metadata; not used by WG Turbo.
+            excludes += "**/*.kotlin_builtins"
+        }
+    }
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("releaseStable")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles("proguard-android-optimize.txt")
-            packaging {
-                resources {
-                    excludes += "DebugProbesKt.bin"
-                    excludes += "kotlin-tooling-metadata.json"
-                    excludes += "META-INF/*.version"
-                    excludes += "META-INF/version-control-info.textproto"
-                }
-            }
         }
         debug {
             applicationIdSuffix = ".debug"
@@ -95,14 +103,12 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.coordinatorlayout)
-    implementation(libs.androidx.biometric)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.preference.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.google.material)
-    implementation(libs.zxing.android.embedded)
     implementation(libs.kotlinx.coroutines.android)
     coreLibraryDesugaring(libs.desugarJdkLibs)
 }

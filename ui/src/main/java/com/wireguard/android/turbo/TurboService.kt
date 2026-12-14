@@ -51,6 +51,7 @@ class TurboService : Service() {
     private var gameGoneSince: Long = 0
     private var previousTunnelName: String? = null
     private var previousWasUp = false
+    private var currentGame: String? = null
 
     private val tick = object : Runnable {
         override fun run() {
@@ -64,20 +65,15 @@ class TurboService : Service() {
     override fun onCreate() {
         super.onCreate()
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.turbo_title), NotificationManager.IMPORTANCE_LOW)
+        val channel = NotificationChannel(
+            CHANNEL, getString(R.string.turbo_title), NotificationManager.IMPORTANCE_LOW
         )
-        val open = PendingIntent.getActivity(
-            this, 0, Intent(this, TurboActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE
-        )
-        val notification: Notification = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(getString(R.string.turbo_title))
-            .setContentText(getString(R.string.turbo_service_text))
-            .setContentIntent(open)
-            .setOngoing(true)
-            .build()
+        channel.description = getString(R.string.turbo_channel_description)
+        channel.setShowBadge(false)
+        manager.createNotificationChannel(channel)
+        // Permanent (ongoing) notification while Turbo is armed: stable ID,
+        // no duplicates, with a Desactivar action. Removed on disable.
+        val notification = buildNotification()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
@@ -86,7 +82,76 @@ class TurboService : Service() {
         handler.post(tick)
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+    private fun appLabel(pkg: String): String = try {
+        val info = packageManager.getApplicationInfo(pkg, 0)
+        packageManager.getApplicationLabel(info).toString()
+    } catch (_: Throwable) {
+        pkg
+    }
+
+    private fun buildNotification(): Notification {
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, TurboActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val disable = PendingIntent.getService(
+            this, 1,
+            Intent(this, TurboService::class.java).setAction(ACTION_DISABLE),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val tunnelName = TurboPrefs.tunnelName(this) ?: "—"
+        val text = if (isolating) {
+            val game = currentGame?.let { appLabel(it) } ?: getString(R.string.turbo_service_text)
+            getString(R.string.turbo_service_isolating, game, tunnelName)
+        } else {
+            getString(
+                R.string.turbo_service_waiting,
+                TurboPrefs.packages(this).size, tunnelName
+            )
+        }
+        return Notification.Builder(this, CHANNEL)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(getString(R.string.turbo_title))
+            .setContentText(text)
+            .setContentIntent(open)
+            .addAction(
+                Notification.Action.Builder(
+                    null, getString(R.string.turbo_disable_action), disable
+                ).build()
+            )
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .build()
+    }
+
+    private fun refreshNotification() {
+        try {
+            getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, buildNotification())
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun disableTurbo() {
+        TurboPrefs.setArmed(this, false)
+        handler.removeCallbacks(tick)
+        scope.launch {
+            if (isolating) stopIsolation(restore = true)
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+            stopSelf()
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_DISABLE) {
+            disableTurbo()
+            return START_NOT_STICKY
+        }
+        refreshNotification()
+        return START_STICKY
+    }
 
     override fun onDestroy() {
         handler.removeCallbacks(tick)
@@ -125,6 +190,7 @@ class TurboService : Service() {
         val gameInFront = foreground != null && games.contains(foreground)
         if (gameInFront) {
             gameGoneSince = 0
+            currentGame = foreground
             if (!isolating) scope.launch { startIsolation() }
         } else if (isolating) {
             if (gameGoneSince == 0L) gameGoneSince = System.currentTimeMillis()
@@ -162,6 +228,7 @@ class TurboService : Service() {
             GoBackend.setTurboMode(true)
             tunnel.setStateAsync(Tunnel.State.UP)
             isolating = true
+            refreshNotification()
         } catch (_: Throwable) {
             GoBackend.setTurboMode(false)
             TurboFirewall.clear()
@@ -189,6 +256,8 @@ class TurboService : Service() {
             }
             previousTunnelName = null
             previousWasUp = false
+            currentGame = null
+            refreshNotification()
         } catch (_: Throwable) {
             GoBackend.setTurboMode(false)
             TurboFirewall.clear()
@@ -199,6 +268,7 @@ class TurboService : Service() {
     }
 
     companion object {
+        const val ACTION_DISABLE = "com.gennis.wgturbo.action.TURBO_DISABLE"
         private const val CHANNEL = "wg_turbo"
         private const val NOTIFICATION_ID = 5201
         private const val GRACE_MS = 5_000L

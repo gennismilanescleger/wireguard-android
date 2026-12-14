@@ -12,7 +12,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.wireguard.android.Application
 import com.wireguard.android.R
 import com.wireguard.android.util.AdminKnobs
-import com.wireguard.android.util.BiometricAuthenticator
 import com.wireguard.android.util.DownloadsFileSaver
 import com.wireguard.android.util.ErrorMessages
 import com.wireguard.android.util.activity
@@ -85,26 +84,9 @@ class ZipExporterPreference(context: Context, attrs: AttributeSet?) : Preference
 
     override fun onClick() {
         if (AdminKnobs.disableConfigExport) return
-        val fragment = activity.supportFragmentManager.fragments.first()
-        BiometricAuthenticator.authenticate(R.string.biometric_prompt_zip_exporter_title, fragment) {
-            when (it) {
-                // When we have successful authentication, or when there is no biometric hardware available.
-                is BiometricAuthenticator.Result.Success, is BiometricAuthenticator.Result.HardwareUnavailableOrDisabled -> {
-                    isEnabled = false
-                    exportZip()
-                }
-
-                is BiometricAuthenticator.Result.Failure -> {
-                    Snackbar.make(
-                        activity.findViewById(android.R.id.content),
-                        it.message,
-                        Snackbar.LENGTH_SHORT
-                    ).show()
-                }
-
-                is BiometricAuthenticator.Result.Cancelled -> {}
-            }
-        }
+        // WG Turbo turbo3: biometric gate removed at Saw's request.
+        isEnabled = false
+        exportZip()
     }
 
     companion object {

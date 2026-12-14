@@ -255,3 +255,97 @@ previa según firma.
   (no se compiló versión nueva en este paso). La primera
   versión firmada con esta llave no instalará encima de turbo2: última
   desinstalación; desde ahí, encima conservando túneles y ajustes.
+
+
+- Ejecución #6 de Actions verificada el 2026-12-14 (run
+  `49290521528`, commit `30f202099bb4643af08993bf5d2b65716a75e4e5`,
+  éxito en 5m 40s): el workflow ya inyecta los secretos y firma con
+  la llave estable. Artefacto descargado y verificado: APK
+  5.719.520 bytes, SHA-256
+  `b92dde6741b54360d936cffcf361c9721e0d4c30bc5b228f97c5f873abdc6f6d`,
+  paquete `com.gennis.wgturbo`, versión `1.0.20260315-turbo2` (521),
+  solo `lib/arm64-v8a/`, certificado SHA-256
+  `F1:2E:A9:22:D1:07:BD:A4:81:A7:1D:AB:C3:90:FB:13:65:C9:6A:07:64:7E:C8:5F:9B:42:79:4A:E7:F6:D7:7A`
+  exacto. Es la misma turbo2 refirmada: no entregada como versión
+  nueva. Pendiente revocar el token temporal.
+
+## Lote turbo3 (1.0.20260315-turbo3, build 522) — preparado en local 2026-12-14
+
+Orden de Saw: paquete seguro de aligerado + retirar QR, root/kernel,
+huella y TV. **Preparado en local; no subido, no compilado en Actions
+y nada probado en el teléfono.** No compilar en Actions hasta que el
+workflow remoto inyecte los secretos de firma estable (sigue sin
+actualizar en remoto; la integración no tiene permiso workflows).
+
+Cambios locales:
+- `useLegacyPackaging = true`: librerías nativas comprimidas en el
+  APK y extraídas al instalar (auditoría: −2.153.285 bytes de
+  descarga medidos sobre turbo2; +~1,34 MB instalados).
+- Recursos solo `es` + densidad `xxhdpi` (S20 FE) y exclusión de
+  `kotlin/*.kotlin_builtins` del empaquetado.
+- QR retirado: dependencia ZXing/journeyapps, botón «Escanear desde
+  código QR», escaneo desde archivo imagen, CaptureActivity, permiso
+  CAMERA y código asociado. Importación por archivo/compartir/modalito
+  intacta.
+- Backend kernel/root retirado: `WgQuickBackend`, `RootShell`,
+  `ToolsInstaller`, targets CMake `libwg.so`/`libwg-quick.so`,
+  preferencias de kernel/herramientas/múltiples túneles/restaurar al
+  arrancar y `BootShutdownReceiver`. Queda solo `GoBackend` userspace.
+  `toWgQuickString()` se conserva: es la serialización de la config,
+  no el backend.
+- Biometría retirada: dependencia y puerta de huella al ver la clave
+  privada y al exportar zip (ahora directo, por orden de Saw).
+- TV retirada: `TvMainActivity`, layouts/banner/leanback y tema TV.
+- Versión `1.0.20260315-turbo3`, versionCode 522 en
+  `gradle.properties`.
+- Modo Turbo, latencia ms, importación y diagnóstico sin cambios de
+  comportamiento buscados; referencias cruzadas revisadas por grep.
+
+Pendiente para compilar una sola vez: actualizar
+`.github/workflows/build-apk.yml` en remoto (por la web con la sesión
+de Saw) para inyectar los 4 secretos como variables
+`WG_TURBO_KEYSTORE_PATH/PASSWORD/ALIAS/KEY_PASSWORD`, decodificar el
+keystore base64 a un archivo temporal y verificar el certificado con
+apksigner; después subir este lote y compilar. La primera versión con
+llave estable no instalará encima de turbo2 (última desinstalación).
+
+### Añadido al lote turbo3: notificación permanente del Modo Turbo
+
+Pedido por Saw el 2026-12-14, mismo lote y una sola compilación.
+Turbo2 ya traía servicio en primer plano con notificación ongoing de
+ID estable (5201) y canal propio `wg_turbo`, pero texto estático y sin
+acción. Completado en local en `TurboService.kt`:
+- Al armar/activar: notificación permanente no descartable (ongoing,
+  ID estable sin duplicados, canal propio con descripción, sin badge),
+  texto con estado: en espera (nº de juegos y túnel) o aislando
+  (juego y túnel activos), actualizada al empezar/terminar el
+  aislamiento con el mismo ID.
+- Acción «Desactivar» en la notificación: desarma, restaura el estado
+  anterior si estaba aislando, retira la notificación
+  (`STOP_FOREGROUND_REMOVE` + cancel) y para el servicio. Tocar la
+  notificación abre la pantalla Turbo para activar/desactivar.
+- Al desactivar desde la app o la notificación, la notificación se
+  quita. Servicio en primer plano `specialUse` + START_STICKY para que
+  Samsung no lo duerma en lo razonable; límites honestos de turbo2
+  siguen vigentes (si Android lo mata a la fuerza, sin lockdown las
+  demás apps pueden recuperar Internet).
+- Preparado local, no compilado en Actions ni probado en teléfono.
+
+### Verificación local turbo3 (debug, solo prueba)
+
+- `:ui:assembleDebug` **BUILD SUCCESSFUL** en local (offline, Maven
+  local de la toolchain; varios intentos cortados por timeout del
+  sandbox antes de completar, sin errores de código salvo un
+  `else ""` perdido en VersionPreference, corregido).
+- APK debug local: 10.233.415 bytes (sin minificar; no es medición de
+  entrega), paquete `com.gennis.wgturbo.debug`, versión
+  `1.0.20260315-turbo3-debug` (522).
+- Librerías en el APK: solo `libwg-go.so` (3.376.464 → 1.450.895
+  comprimida, legacy packaging verificado) y
+  `libdatastore_shared_counter.so`; sin `libwg.so`/`libwg-quick.so` y
+  sin `kotlin_builtins`.
+- Densidad: `resConfigs("es", "xxhdpi")` declarado; el debug sin
+  shrinkResources aún empaqueta otras densidades, así que el filtrado
+  xxhdpi queda por verificar en el release de Actions (auditoría:
+  ~65 KB). `:ui:processReleaseResources` local también OK.
+- Nada probado en el teléfono.

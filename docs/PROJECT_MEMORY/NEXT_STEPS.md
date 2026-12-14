@@ -130,3 +130,17 @@ Solo tras cerrar y probar el lote 1, y con el diseño de `MASTER.md`
       temporal usado y compilar con la llave solo en el próximo lote
       aprobado.
 - [ ] Actualizador interno: sigue pendiente; no se improvisó.
+
+## Lote turbo3 preparado en local (2026-12-14)
+
+- [x] Aligerado seguro + retirada QR/root/huella/TV implementados en
+      local como turbo3 build 522 (detalle en CURRENT_STATE).
+- [ ] Actualizar el workflow remoto por la web para inyectar los
+      secretos de firma estable; sin eso no compilar en Actions.
+- [ ] Subir turbo3 y compilar una sola vez en Actions; verificar
+      tamaño real (esperado ~3,3–3,5 MB de descarga según auditoría),
+      solo `libwg-go.so` + datastore en `lib/arm64-v8a/`, firma con el
+      certificado estable y que no quedan entradas QR/kernel/huella/TV.
+- [ ] Entregar por Telegram + chat con historial; avisar última
+      desinstalación (firma estable nueva frente a turbo2).
+- [ ] Veredicto de Saw en el S20 FE de turbo2 y turbo3.

@@ -48,8 +48,4 @@
         <item name="android:backgroundDimAmount">0.45</item>
     </style>
 
-    <style name="TvTheme" parent="AppTheme">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
 </resources>

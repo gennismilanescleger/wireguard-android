@@ -29,7 +29,6 @@ import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.databinding.TunnelEditorFragmentBinding
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.util.AdminKnobs
-import com.wireguard.android.util.BiometricAuthenticator
 import com.wireguard.android.util.ErrorMessages
 import com.wireguard.android.viewmodel.ConfigProxy
 import com.wireguard.config.Config
@@ -39,7 +38,6 @@ import kotlinx.coroutines.launch
  * Fragment for editing a WireGuard configuration.
  */
 class TunnelEditorFragment : BaseFragment(), MenuProvider {
-    private var haveShownKeys = false
     private var binding: TunnelEditorFragmentBinding? = null
     private var tunnel: ObservableTunnel? = null
 
@@ -285,39 +283,14 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         super.onViewStateRestored(savedInstanceState)
     }
 
-    private var showingAuthenticator = false
-
     fun onKeyClick(view: View) = onKeyFocusChange(view, true)
 
     fun onKeyFocusChange(view: View, isFocused: Boolean) {
-        if (!isFocused || showingAuthenticator) return
+        if (!isFocused) return
         val edit = view as? EditText ?: return
         if (edit.inputType == InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) return
-        if (!haveShownKeys && edit.text.isNotEmpty()) {
-            if (AdminKnobs.disableConfigExport) return
-            showingAuthenticator = true
-            BiometricAuthenticator.authenticate(R.string.biometric_prompt_private_key_title, this) {
-                showingAuthenticator = false
-                when (it) {
-                    is BiometricAuthenticator.Result.Success, is BiometricAuthenticator.Result.HardwareUnavailableOrDisabled -> {
-                        haveShownKeys = true
-                        showPrivateKey(edit)
-                    }
-
-                    is BiometricAuthenticator.Result.Failure -> {
-                        Snackbar.make(
-                            binding!!.mainContainer,
-                            it.message,
-                            Snackbar.LENGTH_SHORT
-                        ).show()
-                    }
-
-                    is BiometricAuthenticator.Result.Cancelled -> {}
-                }
-            }
-        } else {
-            showPrivateKey(edit)
-        }
+        // WG Turbo turbo3: biometric gate removed at Saw's request.
+        showPrivateKey(edit)
     }
 
     private fun showPrivateKey(edit: EditText) {
