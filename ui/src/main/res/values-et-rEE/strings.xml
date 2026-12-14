@@ -79,8 +79,6 @@
     <string name="bad_config_reason_unknown_section">Tundmatu sektsioon</string>
     <string name="bad_config_reason_value_out_of_range">Väärtus lubatud vahemikust väljas</string>
     <string name="bad_extension_error">Faililaiend peab olema .conf või .zip</string>
-    <string name="error_no_qr_found">QR-koodi ei leitud pildilt</string>
-    <string name="error_qr_checksum">QR-koodi kontrollsumma verifitseerimine ebaõnnestus</string>
     <string name="cancel">Tühista</string>
     <string name="config_delete_error">Seadistusfaili %s kustutamine ebaõnnestus</string>
     <string name="config_exists_error">\"%s\" seadistus on juba olemas</string>
@@ -90,13 +88,10 @@
     <string name="config_save_error">\"%1$s\" seadistuse salvestamine ebaõnnestus: %2$s</string>
     <string name="config_save_success">\"%s\" seadistus salvestatud</string>
     <string name="create_activity_title">Loo WireGuard tunnel</string>
-    <string name="create_bin_dir_error">Lokaalse programmfaili kataloogi tekitamine ebaõnnestus</string>
     <string name="create_downloads_file_error">Faili loomine allalaadimiste kataloogis ebaõnnestus</string>
     <string name="create_empty">Sisesta käsitsi</string>
     <string name="create_from_file">Impordi failist või arhiivist</string>
-    <string name="create_from_qr_code">Skaneeri QR-koodist</string>
     <string name="create_output_dir_error">Väljundkataloogi tekitamine ebaõnnestus</string>
-    <string name="create_temp_dir_error">Ajutise kataloogi tekitamine ebaõnnestus</string>
     <string name="create_tunnel">Loo uus tunnel</string>
     <string name="copied_to_clipboard">%s kopeeritud lõikelauale</string>
     <string name="dark_theme_summary_off">Hetkel kasutusel hele (päevane) teema</string>
@@ -119,7 +114,6 @@ Aitäh veelkord sinu panuse eest.</string>
     <string name="endpoint">Lõpp-punkt</string>
     <string name="error_down">Viga tunneli väljalülitamisel: %s</string>
     <string name="error_fetching_apps">Viga rakenduste nimekirja pärimisel: %s</string>
-    <string name="error_root">Hangi juurkasutaja õigused ja proovi uuesti</string>
     <string name="error_prepare">Viga tunneli ettevalmistamisel: %s</string>
     <string name="error_up">Viga tunneli sisselülitamisel: %s</string>
     <string name="exclude_private_ips">Keela privaatsed IP\'d</string>
@@ -132,7 +126,6 @@ Aitäh veelkord sinu panuse eest.</string>
     <string name="hint_random">(juhuslik)</string>
     <string name="illegal_filename_error">Lubamatu failinimi \"%s\"</string>
     <string name="import_error">Tunneli importimine ebaõnnestus: %s</string>
-    <string name="import_from_qr_code">Impordi tunnel QR-koodist</string>
     <string name="import_success">Imporditud \"%s\"</string>
     <string name="interface_title">Liides</string>
     <string name="key_contents_error">Lubamatud sümbolid võtmes</string>
@@ -161,11 +154,7 @@ Aitäh veelkord sinu panuse eest.</string>
     <string name="module_installer_not_found">Sinu seadme jaoks ei ole mooduleid saadaval</string>
     <string name="module_installer_title">Laadi alla ja paigalda tuumamoodul</string>
     <string name="module_installer_working">Allalaadimine ja paigaldamine…</string>
-    <string name="module_version_error">Tuumamooduli versiooni tuvastamine ebaõnnestus</string>
     <string name="mtu">MTU</string>
-    <string name="multiple_tunnels_summary_off">Ühe tunneli sisselülitamine lülitab ülejäänud välja</string>
-    <string name="multiple_tunnels_summary_on">Mitu tunnelit saavad olla samaaegselt sisselülitatud</string>
-    <string name="multiple_tunnels_title">Luba mitu samaaegset tunnelit</string>
     <string name="name">Nimi</string>
     <string name="no_config_error">Üritan käivitada tunnelit ilma konfiguratsioonita</string>
     <string name="no_configs_error">Seadistusi ei leitud</string>
@@ -184,29 +173,13 @@ Aitäh veelkord sinu panuse eest.</string>
     <string name="pre_shared_key_enabled">lubatud</string>
     <string name="private_key">Privaatvõti</string>
     <string name="public_key">Avalik võti</string>
-    <string name="qr_code_hint">Vihje: tekita käsuga `qrencode -t ansiutf8 &lt; tunnel.conf`.</string>
     <string name="quick_settings_tile_action">Lülita tunnel</string>
-    <string name="restore_on_boot_summary_off">Ei lülita seadme käivitumisel lubatud tunneleid sisse</string>
-    <string name="restore_on_boot_summary_on">Lülitab seadme käivitumisel lubatud tunnelid sisse</string>
-    <string name="restore_on_boot_title">Taasta seadme käivitumisel</string>
     <string name="save">Salvesta</string>
     <string name="select_all">Vali kõik</string>
     <string name="settings">Seaded</string>
-    <string name="shell_exit_status_read_error">Kest ei saa lugeda väljundstaatust</string>
-    <string name="shell_marker_count_error">Kest ootas 4 markerit, saadi %d</string>
-    <string name="shell_start_error">Kesta käivitumine ebaõnnestus: %d</string>
     <string name="success_application_will_restart">Tegevus õnnestus. Rakendus taaskäivitub…</string>
     <string name="toggle_all">Vaheta kõik</string>
     <string name="toggle_error">WireGuard tunneli lülitamine ebaõnnestus: %s</string>
-    <string name="tools_installer_already">wg ja wg-quick on juba paigaldatud</string>
-    <string name="tools_installer_failure">Käsurea tööriistade paigaldamine ebaõnnestus (juurkasutaja õigused puuduvad?)</string>
-    <string name="tools_installer_initial">Paigalda täiendavad tööriistad skriptimiseks</string>
-    <string name="tools_installer_initial_magisk">Paigalda täiendavad tööriistad skriptimiseks Magisk moodulina</string>
-    <string name="tools_installer_initial_system">Paigalda täiendavad tööriistad skriptimiseks süsteemipartitsioonile</string>
-    <string name="tools_installer_success_magisk">wg ja wg-quick paigaldatud Magisk moodulina (vajalik taaskäivitus)</string>
-    <string name="tools_installer_success_system">wg ja wg-quick paigaldatud süsteemipartitsioonile</string>
-    <string name="tools_installer_title">Paigalda käsurea tööriistad</string>
-    <string name="tools_installer_working">Paigaldatakse wg ja wg-quick</string>
     <string name="tools_unavailable_error">Vajalikud tööriistad ei ole saadaval</string>
     <string name="transfer">Andmemaht</string>
     <string name="transfer_bytes">%d B</string>
@@ -216,7 +189,6 @@ Aitäh veelkord sinu panuse eest.</string>
     <string name="transfer_rx_tx">sisse: %1$s, välja: %2$s</string>
     <string name="transfer_tibibytes">%.2f TiB</string>
     <string name="tun_create_error">Tunnelit ei saa luua</string>
-    <string name="tunnel_config_error">Tunneli seadistamine ebaõnnestus (wg-quick tagastas %d)</string>
     <string name="tunnel_create_error">Tunneli loomine ebaõnnestus: %s</string>
     <string name="tunnel_create_success">Tunnel \"%s\" lisatud</string>
     <string name="tunnel_error_already_exists">Tunnel \"%s\" on juba olemas</string>
@@ -228,7 +200,6 @@ Aitäh veelkord sinu panuse eest.</string>
     <string name="tunnel_rename_error">Tunneli ümbernimetamine ebaõnnestus: %s</string>
     <string name="tunnel_rename_success">Tunnel edukalt ümbernimetatud \"%s\" -iks</string>
     <string name="type_name_go_userspace">Go kasutajamaa</string>
-    <string name="type_name_kernel_module">Tuumamoodul</string>
     <string name="unknown_error">Tundmatu viga</string>
     <string name="updater_avalable">Rakenduse uuendus on saadaval. Palun uuenda nüüd.</string>
     <string name="updater_action">Laadi alla ja uuenda</string>
@@ -250,8 +221,4 @@ Aitäh veelkord sinu panuse eest.</string>
     <string name="zip_export_success">Salvestatud faili \"%s\"</string>
     <string name="zip_export_summary">Zip fail salvestatakse allalaadimiste kausta</string>
     <string name="zip_export_title">Ekspordi tunnelid zip-faili</string>
-    <string name="biometric_prompt_zip_exporter_title">Autendi tunnelite eksportimiseks</string>
-    <string name="biometric_prompt_private_key_title">Autendi privaatvõtme vaatamiseks</string>
-    <string name="biometric_auth_error">Autentimine ebaõnnestus</string>
-    <string name="biometric_auth_error_reason">Autentimine ebaõnnestus: %s</string>
 </resources>

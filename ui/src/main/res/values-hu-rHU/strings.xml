@@ -21,8 +21,6 @@
     <string name="bad_config_reason_unknown_section">Ismeretlen szekció</string>
     <string name="bad_config_reason_value_out_of_range">Az érték a megengedett tartományon kívül van</string>
     <string name="bad_extension_error">A fájl .conf vagy .zip legyen</string>
-    <string name="error_no_qr_found">QR kód nem található a képen</string>
-    <string name="error_qr_checksum">QR kód ellenőrzösszeg ellenőrzési hiba</string>
     <string name="cancel">Mégse</string>
     <string name="config_delete_error">A %s konfigurációs fájl nem törölhető</string>
     <string name="config_exists_error">A konfiguráció “%s”-hoz már létezik</string>
@@ -31,13 +29,10 @@
     <string name="config_rename_error">A %s konfigurációs állomány nem nevezhető át</string>
     <string name="config_save_success">Sikerült elmenteni a “%s” nevű konfigurációt</string>
     <string name="create_activity_title">WireGuard alagút létrehozása</string>
-    <string name="create_bin_dir_error">Nem lehet létrehozni helyi bináris könyvtárat</string>
     <string name="create_downloads_file_error">Nem lehet létrehozni a fájlt a letöltések könyvtárban</string>
     <string name="create_empty">Létrehozás az alapoktól</string>
     <string name="create_from_file">Fájlból vagy tömörített állományból importálás</string>
-    <string name="create_from_qr_code">Beolvasás QR kódból</string>
     <string name="create_output_dir_error">Nem lehet kimeneti könyvtárat létrehozni</string>
-    <string name="create_temp_dir_error">Nem lehet létrehozni helyi átmeneti könyvtárat</string>
     <string name="create_tunnel">Alagút létrehozása</string>
     <string name="copied_to_clipboard">%s a vágólapra másolva</string>
     <string name="dark_theme_summary_off">A \"light\" azaz világos téma van használatban</string>
@@ -65,7 +60,6 @@
     <string name="hint_random">(véletlenszerű)</string>
     <string name="illegal_filename_error">Nem használható fájlnév: “%s”</string>
     <string name="import_error">Nem importálható az alagút: %s</string>
-    <string name="import_from_qr_code">Alagút importálása QR kódból</string>
     <string name="import_success">Importálva “%s”</string>
     <string name="interface_title">Felület</string>
     <string name="latest_handshake">Utolsó kézfogás</string>
@@ -75,7 +69,6 @@
     <string name="log_viewer_pref_title">Alkalmazás log megtekintése</string>
     <string name="log_viewer_title">Log</string>
     <string name="mtu">MTU</string>
-    <string name="multiple_tunnels_title">Több párhuzamos alagút engedélyezése</string>
     <string name="name">Név</string>
     <string name="no_config_error">Alagutat akar indítani konfiguráció nélkül</string>
     <string name="no_configs_error">Konfiguráció nem található</string>
@@ -90,17 +83,13 @@
     <string name="private_key">Privát kulcs</string>
     <string name="public_key">Nyilvános kulcs</string>
     <string name="quick_settings_tile_action">Csatorna átkapcsolása</string>
-    <string name="restore_on_boot_title">Helyreállítás bootolás alatt</string>
     <string name="save">Mentés</string>
     <string name="select_all">Összes kijelölése</string>
     <string name="settings">Beállítások</string>
     <string name="toggle_all">Összes átkapcsolása</string>
-    <string name="tools_installer_already">wg és a wg-quick már installálva van</string>
-    <string name="tools_installer_failure">Nem lehet installálni a parancssori alkalmazásokat (nincs root-olva?)</string>
     <string name="tunnel_error_already_exists">A(z) “%s” alagút már létezik</string>
     <string name="tunnel_error_invalid_name">Érvénytelen név</string>
     <string name="tunnel_name">Csatorna neve</string>
-    <string name="type_name_kernel_module">Kernel modul</string>
     <string name="unknown_error">Ismeretlen hiba</string>
     <string name="updater_corrupt_navigate">Weboldal megnyitása</string>
 </resources>

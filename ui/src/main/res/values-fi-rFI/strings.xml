@@ -54,7 +54,6 @@
     <string name="hint_random">(satunnainen)</string>
     <string name="illegal_filename_error">Virheellinen tiedostonimi “%s”</string>
     <string name="import_error">Tunnelia \"%s\" ei voitu tuoda</string>
-    <string name="import_from_qr_code">Tuo tunneli QR-koodista</string>
     <string name="import_success">Tuotu ”%s”</string>
     <string name="key_contents_error">Virheellinen merkki avaimessa</string>
     <string name="key_length_error">Virheellinen avaimen pituus</string>
@@ -85,6 +84,4 @@
     <string name="transfer_tibibytes">%.2f TiB</string>
     <string name="tunnel_name">Tunnelin nimi</string>
     <string name="version_summary_unknown">Tuntematon %s versio</string>
-    <string name="biometric_auth_error">Varmennusvirhe</string>
-    <string name="biometric_auth_error_reason">Varmennusvirhe: %s</string>
 </resources>

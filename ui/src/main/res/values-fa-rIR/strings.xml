@@ -80,8 +80,6 @@
     <string name="bad_config_reason_unknown_section">بخش نامعلوم</string>
     <string name="bad_config_reason_value_out_of_range">مقدار خارج از محدوده</string>
     <string name="bad_extension_error">پرونده باید .conf یا .zip باشد</string>
-    <string name="error_no_qr_found">کد QR در تصویر یافت نشد</string>
-    <string name="error_qr_checksum">بررسی checksum کد QR ناموفق بود</string>
     <string name="cancel">لغو</string>
     <string name="config_delete_error">نمی‌توان پرونده پیکربندی %s را حذف کرد</string>
     <string name="config_exists_error">پیکربندی برای ”%s” در حال حاضر وجود دارد</string>
@@ -91,13 +89,10 @@
     <string name="config_save_error">نمی‌توان پیکربندی برای “%1$s”: %2$s را ذخیره کرد</string>
     <string name="config_save_success">پیکربندی برای “%s” با موفقیت ذخیره شد</string>
     <string name="create_activity_title">ساخت تونل WireGuard</string>
-    <string name="create_bin_dir_error">نمی‌توان دایرکتوری باینری محلی را ایجاد کرد</string>
     <string name="create_downloads_file_error">نمی‌توان در مسیر بارگیری پرونده‌ای ساخت</string>
     <string name="create_empty">ساختن از ابتدا</string>
     <string name="create_from_file">واردکردن از طریق پرونده یا آرشیو</string>
-    <string name="create_from_qr_code">اسکن از کد QR</string>
     <string name="create_output_dir_error">نمی‌توان دایرکتوری خروجی را ایجاد کرد</string>
-    <string name="create_temp_dir_error">نمی‌توان دایرکتوری موقت محلی را ساخت</string>
     <string name="create_tunnel">ساختن تونل</string>
     <string name="copied_to_clipboard">%s در کلیپ‌بورد کپی شد</string>
     <string name="dark_theme_summary_off">اکنون از پوسته روشن(روز) استفاده می‌شود</string>
@@ -119,7 +114,6 @@
     <string name="endpoint">نقطه پایان</string>
     <string name="error_down">خطا هنگام بستن تونل: %s</string>
     <string name="error_fetching_apps">خطا هنگام واکشی فهرست برنامه‌ها: %s</string>
-    <string name="error_root">لطفا دسترسی روت را فراهم‌کرده و دوباره تلاش کنید</string>
     <string name="error_prepare">خطا هنگام راه‌اندازی تونل: %s</string>
     <string name="error_up">خطا هنگام راه‌اندازی تونل: %s</string>
     <string name="exclude_private_ips">مستثنی کردن IPهای خصوصی</string>
@@ -132,7 +126,6 @@
     <string name="hint_random">(تصادفی)</string>
     <string name="illegal_filename_error">نام پرونده “%s” غیرمجاز است</string>
     <string name="import_error">نمی‌توان تونل را وارد کرد: %s</string>
-    <string name="import_from_qr_code">وارد کردن تونل از کد QR</string>
     <string name="import_success">“%s” وارد شد</string>
     <string name="interface_title">رابط</string>
     <string name="key_contents_error">در کلید نویسه‌های بد وجود دارد</string>
@@ -161,11 +154,7 @@
     <string name="module_installer_not_found">هیچ ماژولی برای دستگاه شما در دسترس نیست</string>
     <string name="module_installer_title">واحد هسته را بارگیری و نصب کن</string>
     <string name="module_installer_working">در حال بارگیری و نصب…</string>
-    <string name="module_version_error">نمی‌توان نگارش واحد هسته را مشخص کرد</string>
     <string name="mtu">MTU</string>
-    <string name="multiple_tunnels_summary_off">روشن کردن یک تونل ، تونل های دیگر را خاموش خواهد کرد</string>
-    <string name="multiple_tunnels_summary_on">تونل های چندتایی ممکن است استفاده همزمان را فعال کند</string>
-    <string name="multiple_tunnels_title">تونل چندگانه همزمان</string>
     <string name="name">نام</string>
     <string name="no_config_error">تلاش برای فعالسازی تونل بدون تنظیمات</string>
     <string name="no_configs_error">هیچ پیکربندی یافت نشد</string>
@@ -184,33 +173,17 @@
     <string name="pre_shared_key_enabled">فعال شده</string>
     <string name="private_key">کلید خصوصی</string>
     <string name="public_key">کلید عمومی</string>
-    <string name="qr_code_hint">نکته: با `qrencode -t ansiutf8 &lt; tunnel.conf` تولید کنید.</string>
     <string name="quick_settings_tile_add_title">افزودن ایکون برنامه به نوار اطلاع رسانی گوشی</string>
     <string name="quick_settings_tile_add_summary">ایکون برنامه در نوار اطلاع رسانی، جدید ترین تونل را فعال یا غیرفعال می‌کند</string>
     <string name="quick_settings_tile_add_failure">خطا در اضافه کردن ایکون برنامه در نوار اطلاع رسانی</string>
     <string name="quick_settings_tile_action">فعال یا غیرفعال کردن تونل</string>
-    <string name="restore_on_boot_summary_off">تونل های فعال در لحظه بالا آمدن سیستم، روشن نخواهند شد</string>
-    <string name="restore_on_boot_summary_on">تونل های فعال در لحظه بالا آمدن سیستم، روشن خواهند شد</string>
-    <string name="restore_on_boot_title">بازگردانی در بوت</string>
     <string name="save">ذخیره</string>
     <string name="select_all">انتخاب همه</string>
     <string name="settings">تنظیمات</string>
-    <string name="shell_exit_status_read_error">پوسته نمی تواند وضعیت خروجی را بخواند</string>
-    <string name="shell_marker_count_error">شل انتظار داشت 4 نشانگر دریافت شود %d</string>
-    <string name="shell_start_error">آغاز پوسته شکست خورد: %d</string>
     <string name="success_application_will_restart">موفقیت. برنامه اکنون دوباره راه‌اندازی خواهد شد…</string>
     <string name="toggle_all">معکوس کردن همه</string>
     <string name="toggle_error">خطا در ضامن تونل WireGuard: %s</string>
-    <string name="tools_installer_already">wg و wg-quick قبلاً نصب شده اند</string>
-    <string name="tools_installer_failure">ابزارهای خط-فرمان نصب نمی‌شود (روت نیستید؟)</string>
-    <string name="tools_installer_initial">ابزارهای اختیاری را برای اسکریپت نویسی نصب کنید</string>
-    <string name="tools_installer_initial_magisk">ابزار اختیاری را برای اسکریپت نویسی به عنوان ماژول Magisk نصب کنید</string>
-    <string name="tools_installer_initial_system">ابزارهای اختیاری را برای اسکریپت نویسی در پارتیشن سیستم نصب کنید</string>
-    <string name="tools_installer_success_magisk">wg و wg-quick به عنوان پودمان Magisk نصب شدند
 ( نیاز به راه‌اندازی دوباره)</string>
-    <string name="tools_installer_success_system">wg و wg-fast در پارتیشن سیستم نصب شده است</string>
-    <string name="tools_installer_title">ابزارهای خط فرمان را نصب کنید</string>
-    <string name="tools_installer_working">در حال نصب wg و wg-quick</string>
     <string name="tools_unavailable_error">ابزارهای لازم در دسترس نیست</string>
     <string name="transfer">انتقال</string>
     <string name="transfer_bytes">%d B</string>
@@ -220,7 +193,6 @@
     <string name="transfer_rx_tx">rx: %1$s, tx: %2$s</string>
     <string name="transfer_tibibytes">%.2f TiB</string>
     <string name="tun_create_error">نمی‌توان تونل را ساخت</string>
-    <string name="tunnel_config_error">ناتوان در کانفیگ و ساخت تونل (wg-quick returned %d)</string>
     <string name="tunnel_create_error">نمی‌توان تونل را ساخت: %s</string>
     <string name="tunnel_create_success">تونل “%s” با موفقیت ساخته شد</string>
     <string name="tunnel_error_already_exists">تونل “%s” از قبل وجود دارد</string>
@@ -232,7 +204,6 @@
     <string name="tunnel_rename_error">ناتوان در تغییر نام تونل: %s</string>
     <string name="tunnel_rename_success">نام تونل با موفقیت تغییر یافت به “%s”</string>
     <string name="type_name_go_userspace">رفتن به فضای کاربر</string>
-    <string name="type_name_kernel_module">واحد هسته</string>
     <string name="unknown_error">خطای نامشخص</string>
     <string name="updater_avalable">یک بروزرسانی برای برنامه موجود است. لطفا اکنون بروزرسانی کنید.</string>
     <string name="updater_action">دانلود &amp; بروزرسانی</string>
@@ -254,8 +225,4 @@
     <string name="zip_export_success">ذخیره شد در “%s”</string>
     <string name="zip_export_summary">پرونده زیپ در پوشه بارگیری‌ها ذخیره خواهد شد</string>
     <string name="zip_export_title">برون‌بری تونل‌ها در پرونده زیپ</string>
-    <string name="biometric_prompt_zip_exporter_title">برای برون‌بری تونل‌ها، هویت خود را تایید کنید</string>
-    <string name="biometric_prompt_private_key_title">برای دیدن کلید خصوصی، هویت خود را تایید کنید</string>
-    <string name="biometric_auth_error">شکست در تایید هویت</string>
-    <string name="biometric_auth_error_reason">شکست در تایید هویت: %s</string>
 </resources>
