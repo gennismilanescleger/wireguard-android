@@ -38,12 +38,25 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
+    signingConfigs {
+        create("releaseStable") {
+            // Stable signing key approved by Saw (2026-12-13). The keystore
+            // and passwords come ONLY from GitHub Actions secrets, injected
+            // as environment variables by the workflow. Never commit the
+            // keystore or passwords, and never fall back to the debug key:
+            // a release build without these variables fails (see below).
+            val keystorePath = System.getenv("WG_TURBO_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("WG_TURBO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("WG_TURBO_KEY_ALIAS")
+                keyPassword = System.getenv("WG_TURBO_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
-            // Temporary: sign with the debug key so CI artifacts are installable.
-            // A stable release key must be chosen before distributing updates
-            // that install over previous versions (see docs/PROJECT_MEMORY).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("releaseStable")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles("proguard-android-optimize.txt")
@@ -97,4 +110,26 @@ dependencies {
 tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-Xlint:unchecked")
     options.isDeprecation = true
+}
+
+// Fail closed: assembling any release variant without the stable signing
+// secrets is an error, never a silent debug-signed artifact.
+gradle.taskGraph.whenReady {
+    val needsRelease = allTasks.any { it.name.contains("Release") }
+    if (needsRelease) {
+        val required = listOf(
+            "WG_TURBO_KEYSTORE_PATH",
+            "WG_TURBO_KEYSTORE_PASSWORD",
+            "WG_TURBO_KEY_ALIAS",
+            "WG_TURBO_KEY_PASSWORD"
+        )
+        val missing = required.filter { System.getenv(it).isNullOrBlank() }
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "Faltan secretos de firma estable WG Turbo: " +
+                    missing.joinToString(", ") +
+                    ". El release no se firma con la llave debug."
+            )
+        }
+    }
 }

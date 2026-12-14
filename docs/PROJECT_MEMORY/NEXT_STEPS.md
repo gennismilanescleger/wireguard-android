@@ -121,7 +121,12 @@ Solo tras cerrar y probar el lote 1, y con el diseño de `MASTER.md`
       diagnóstico, latencia, Turbo con CODM y restauración.
 - [ ] Si Turbo bloquea también al juego (DNS sin atribuir u otro
       flujo), recoger diagnóstico y ajustar sin abrir fugas a ciegas.
-- [ ] Firma estable + actualizador interno: pendiente de decisión/
-      custodia de Saw (llave como secreto de Actions, sin exponerla;
-      APK verificado por firma/hash y confirmación para instalar).
-      Hasta entonces cada turbo puede exigir desinstalar la anterior.
+- [x] Firma estable aprobada por Saw el 2026-12-13: keystore generado
+      (certificado SHA-256 `F1:2E:A9:22:D1:07:BD:A4:81:A7:1D:AB:C3:90:FB:13:65:C9:6A:07:64:7E:C8:5F:9B:42:79:4A:E7:F6:D7:7A`), respaldo cifrado para
+      Saw, Gradle/workflow firmando solo desde secretos y fallando si
+      faltan. Los 4 secretos quedaron creados y verificados en GitHub
+      Actions el 2026-12-14 (sin valores en repo/chat/Telegram) y el
+      cambio subido a `personalizado`. Pendiente: revocar el token
+      temporal usado y compilar con la llave solo en el próximo lote
+      aprobado.
+- [ ] Actualizador interno: sigue pendiente; no se improvisó.

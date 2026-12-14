@@ -36,7 +36,7 @@ evidencia.
 | Función 1: abrir/compartir `.conf` directo | Implementado, sin verificar en teléfono | Commits locales `0c9708af` + `70847ef8` (corrección de compilación): VIEW/SEND/SEND_MULTIPLE, `text/plain` + `application/octet-stream` + zip, `Config.parse`, límites de tamaño, confirmación sin claves, duplicados con sustitución opcional. Nada probado en el S20 FE |
 | Función 2: Modo Turbo automático | Aprobado, pendiente | Diseño detallado en `MASTER.md` §9. Sin código. El punto crítico (interponer el filtro sin sustituir wireguard-go) exige spike antes de construir |
 | Función 3: latencia «Respuesta WG ≈ X ms» | Aprobado, pendiente | Diseño en `MASTER.md` §10. Sin código, sin sonda probada contra ningún servidor |
-| Firma | Pendiente de decisión | Debug de momento. La llave debug del runner de Actions es efímera: cada artefacto puede firmar distinto y no instalar encima del anterior. Llave estable como secreto de Actions pendiente de decisión de Saw |
+| Firma | Llave estable aprobada por Saw el 2026-12-13, secretos creados y verificados en Actions el 2026-12-14 | Keystore generado (RSA 4096, alias `wg-turbo`, certificado SHA-256 `F1:2E:A9:22:D1:07:BD:A4:81:A7:1D:AB:C3:90:FB:13:65:C9:6A:07:64:7E:C8:5F:9B:42:79:4A:E7:F6:D7:7A`), respaldo cifrado preparado para Saw y Gradle/workflow cambiados para firmar release solo desde secretos de Actions fallando si faltan. Los 4 secretos ya están creados y verificados en GitHub Actions el 2026-12-14 (sin valores en repo/chat/Telegram); turbo2 sigue con firma debug temporal y la primera versión con llave estable exigirá una última desinstalación |
 | Publicación (fork + push + Actions) | Hecho | Fork `gennismilanescleger/wireguard-android`, rama `personalizado`, ejecución #1 con éxito y artefacto `wg-turbo-apk` |
 | Pruebas en el Samsung Galaxy S20 FE 5G | Pendiente | Ninguna. Ni instalación, ni importación `.conf`, ni Turbo, ni latencia están verificados en el dispositivo |
 
@@ -133,9 +133,15 @@ Actions y trabajo por lotes.
 
 ## Lote turbo2 (1.0.20260315-turbo2, build 521) — 2026-12-13
 
-Orden de Saw: TODO en un solo lote y una sola entrega. Implementado en
-código; compilado en Actions (ver historial de entrega); **nada probado
-en el teléfono todavía** salvo el fallo de turbo1 que lo motivó.
+Orden de Saw: TODO en un solo lote y una sola entrega. Implementado,
+subido al fork en el commit `64dc79b377174aafb27c9d2dcf80c9b4dac15119`
+(rama `personalizado`), compilado en Actions con éxito (run
+`49160881209`) y entregado a Saw por Telegram con historial el
+2026-12-13. Artefacto verificado al descargar: APK 5.715.424 bytes,
+SHA-256 `03d09b251917b7af423ac672526a0bee6a4383450e9ed0d3c6312d8eefe46e57`,
+paquete `com.gennis.wgturbo`, versión `1.0.20260315-turbo2` (521),
+solo `lib/arm64-v8a/`. **Nada probado en el teléfono todavía** salvo
+el fallo de turbo1 que lo motivó.
 
 ### Causa raíz del compartir que no importaba (verificada)
 
@@ -176,8 +182,8 @@ cerrar la pantalla en silencio; ya no: todo fallo se ve en pantalla.
 4. **Aligerado, solo español**: `resConfigs("es")`, exclusiones de
    packaging seguras y Go con `-ldflags -s -w`. Antes 6.487.644 bytes
    (turbo1); `resources.arsc` 1.349.716 → 543.016 en compilación local
-   previa a latencia/Turbo (APK local 5.679.724). El tamaño final de
-   turbo2 con todo el lote va en el historial de entrega.
+   previa a latencia/Turbo (APK local 5.679.724). Tamaño final del
+   artefacto de Actions con todo el lote: 5.715.424 bytes.
 5. **Latencia «Respuesta WG ≈ X ms»** junto a cada túnel: handshake
    Noise IK real con las claves del propio túnel (BLAKE2s propio
    verificado contra vectores/hashlib en desarrollo), nunca llamada
@@ -209,10 +215,12 @@ cerrar la pantalla en silencio; ya no: todo fallo se ve en pantalla.
    Exige guardar la llave como secreto de Actions y custodiarla, algo
    que no se puede resolver de forma segura y verificable desde aquí
    sin un paso/decisión de Saw. No se improvisó ninguna llave. turbo2
-   sigue con firma debug temporal de CI; si no instala encima de
-   turbo1 hay que desinstalar antes y se pierden los túneles/ajustes
-   guardados dentro de WG Turbo (no la WireGuard oficial, ni el
-   Manager, ni archivos `.conf` externos).
+   sigue con firma debug temporal de CI y su certificado es **distinto**
+   al de turbo1 (verificado con apksigner en ambos APK): **no instala
+   encima**; hay que desinstalar turbo1 antes y se pierden los
+   túneles/ajustes guardados dentro de WG Turbo (no la WireGuard
+   oficial, ni el Manager, ni archivos `.conf` externos). Avisado a
+   Saw en la entrega por Telegram.
 
 ### Pendiente de prueba en el S20 FE
 
@@ -221,3 +229,29 @@ nombres especiales, copiar diagnóstico, latencia junto a túneles y
 refresco manual, Turbo con CODM (solo el juego con Internet, otra app
 bloqueada, salida y restauración), instalación encima o desinstalación
 previa según firma.
+
+## Firma estable (aprobada por Saw el 2026-12-13; secretos creados el 2026-12-14)
+
+- Saw aprobó la llave estable. Keystore PKCS12 generado fuera del repo
+  (RSA 4096, alias `wg-turbo`, validez 10000 días); certificado público
+  SHA-256: `F1:2E:A9:22:D1:07:BD:A4:81:A7:1D:AB:C3:90:FB:13:65:C9:6A:07:64:7E:C8:5F:9B:42:79:4A:E7:F6:D7:7A`.
+- Custodia: el keystore y sus contraseñas solo vivirán como secretos de
+  Actions (`WG_TURBO_KEYSTORE_BASE64`, `WG_TURBO_KEYSTORE_PASSWORD`,
+  `WG_TURBO_KEY_ALIAS`, `WG_TURBO_KEY_PASSWORD`) y en una copia de
+  respaldo cifrada entregada a Saw. Nunca en el repo, el chat ni Telegram.
+- Gradle (`ui/build.gradle.kts`) firma `release` con `releaseStable`
+  desde variables de entorno inyectadas por el workflow; si falta
+  cualquier secreto, la compilación release falla (sin caída a debug).
+  El workflow verifica con apksigner que el certificado es el esperado.
+- Verificación local: firma de una copia temporal de turbo2 con la
+  llave nueva y `apksigner verify` OK con el certificado de arriba;
+  respaldo cifrado descifrado de prueba OK. Sin versión nueva y nada
+  probado en el teléfono en este paso.
+- Los 4 secretos fueron creados y verificados en GitHub Actions el
+  2026-12-14 mediante token temporal fine-grained de un solo repo con
+  permiso Secrets, guardado por Saw en tarjeta segura; valores nunca
+  en repo, chat ni Telegram. Pendiente: revocar ese token temporal y
+  la primera compilación con la llave en el próximo lote aprobado
+  (no se compiló versión nueva en este paso). La primera
+  versión firmada con esta llave no instalará encima de turbo2: última
+  desinstalación; desde ahí, encima conservando túneles y ajustes.

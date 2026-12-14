@@ -37,7 +37,7 @@ parte del código oficial y se modifica lo mínimo necesario.
 | Permisos Turbo | Una sola vez al principio: VPN, acceso de uso (UsageStats) y batería sin restricción; después, automático |
 | Latencia | Handshake Noise IK real con las claves del túnel, etiquetado «Respuesta WG ≈ X ms»; nunca llamarlo ping; no sondear el túnel activo |
 | Compilación | GitHub Actions (no en el teléfono); verificación local solo como prueba, nunca como entrega |
-| Firma | Debug de momento; firma definitiva/llave estable pendiente de decisión (ver 9.3) |
+| Firma | **Llave estable aprobada por Saw el 2026-12-13** (certificado SHA-256 `F1:2E:A9:22:D1:07:BD:A4:81:A7:1D:AB:C3:90:FB:13:65:C9:6A:07:64:7E:C8:5F:9B:42:79:4A:E7:F6:D7:7A`); keystore solo como secretos de Actions y respaldo cifrado de Saw, nunca en el repo. Primera versión con ella: última desinstalación; desde ahí instala encima |
 | Trabajo por lotes | Lote 1: memoria, identidad, updater off, abiFilters, workflow, función 1 completa. Lote 2: Turbo + latencia |
 
 Cualquier cambio a esta tabla (paquete, alcance, motor, lockdown manual,
@@ -515,8 +515,7 @@ autenticada del servidor (1 RTT). Se etiqueta siempre
   APK nuevo **no instalará encima** del anterior sin desinstalar.
   Instalar encima entre versiones exige una **llave estable** guardada
   como secreto de Actions; esa llave es la identidad de la app y si se
-  pierde tocará desinstalar. Decisión pendiente de Saw; sin secretos en
-  el repo mientras tanto.
+  pierde tocará desinstalar. Saw aprobó la llave estable el 2026-12-13 y los 4 secretos quedaron creados y verificados en Actions el 2026-12-14; sin valores en el repo, chat ni Telegram. Token temporal por revocar tras crearlos.
 - Cada entrega a Saw incluye: cambios, limitaciones conocidas, tamaño,
   arquitectura (arm64-v8a), enlace al artefacto de Actions, commit e
   instrucciones de instalación. Nada se entrega desde una compilación
