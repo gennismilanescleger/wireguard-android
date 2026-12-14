@@ -122,14 +122,14 @@ jobs:
             echo "ERROR: el APK contiene ABIs distintas de arm64-v8a"
             exit 1
           fi
-          echo "$LISTING" | grep -q 'lib/arm64-v8a/' || {
+          grep -q 'lib/arm64-v8a/' <<< "$LISTING" || {
             echo "ERROR: el APK no contiene lib/arm64-v8a/"
             exit 1
           }
           echo "Certificado de firma (debe ser la llave estable):"
           CERT="$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --print-certs "$APK" | grep -i 'SHA-256 digest' | head -n 1)"
           echo "$CERT"
-          echo "$CERT" | grep -qi 'f12ea922d107bda481a71dabc390fb1365c96a07647ec85f9b42794ae7f6d77a' || {
+          grep -qi 'f12ea922d107bda481a71dabc390fb1365c96a07647ec85f9b42794ae7f6d77a' <<< "$CERT" || {
             echo "ERROR: el APK no está firmado con la llave estable esperada"; exit 1; }
           echo "Paquete/versión/etiqueta según aapt2:"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" \
