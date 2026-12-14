@@ -183,7 +183,6 @@
     <string name="success_application_will_restart">موفقیت. برنامه اکنون دوباره راه‌اندازی خواهد شد…</string>
     <string name="toggle_all">معکوس کردن همه</string>
     <string name="toggle_error">خطا در ضامن تونل WireGuard: %s</string>
-( نیاز به راه‌اندازی دوباره)</string>
     <string name="tools_unavailable_error">ابزارهای لازم در دسترس نیست</string>
     <string name="transfer">انتقال</string>
     <string name="transfer_bytes">%d B</string>
